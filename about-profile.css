@@ -50,6 +50,23 @@
 .profile-history-inner[data-brand="aqyr"] .history-panel [data-brand="aqyr"] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .history-panel .history-brand { transition: opacity 380ms ease; }
+  .history-panel .history-lockup { position: relative; isolation: isolate; background: white; }
+  .profile-history-inner[data-brand="hiremii"] .history-panel[data-in-view] [data-brand="hiremii"] .history-lockup::after,
+  .profile-history-inner[data-brand="aqyr"] .history-panel[data-in-view] [data-brand="aqyr"] .history-lockup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* Screen blend lightens the artwork while preserving the white around and between letters. */
+    mix-blend-mode: screen;
+    background: linear-gradient(105deg, transparent 42%, #97dac0bd 50%, transparent 58%) no-repeat;
+    background-size: 240% 100%;
+    animation: history-wordmark-sweep 5s ease-in-out infinite;
+  }
+  @keyframes history-wordmark-sweep {
+    0%, 8% { background-position: 100% center; }
+    38%, 100% { background-position: 0% center; }
+  }
 }
 .page-about :is(.profile-story,.profile-columns,.profile-disclosures) p { max-width: 66ch; margin: 16px 0 0; font-size: 17px; line-height: 1.65; color: #435b50; text-align: start; }
 .profile-group,.page-about .company-profile { padding-block: clamp(54px, 6.3vw, 104px); }

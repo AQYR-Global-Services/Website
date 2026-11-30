@@ -454,6 +454,11 @@
     panel.setAttribute('aria-hidden', 'true');
     panel.append(...historyLayout.querySelectorAll('.history-brand'));
     historyLayout.append(panel);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        panel.toggleAttribute('data-in-view', entry.isIntersecting);
+      }).observe(panel);
+    }
     historyLayout.dataset.brand = 'hiremii';
     scheduleScrollUpdate();
   }
