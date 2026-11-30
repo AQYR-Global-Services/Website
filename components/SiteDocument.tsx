@@ -7,6 +7,7 @@ import "../style.css";
 import "../site-motion.css";
 import "../home-entrance.css";
 import "../about-profile.css";
+import "../team-directory.css";
 import { brandName, shareImage, siteUrl } from "@/lib/site";
 import { siteStructuredData } from "@/lib/structured-data";
 

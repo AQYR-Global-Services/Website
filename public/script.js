@@ -10,6 +10,11 @@
   const form = document.querySelector('#enquiry-form');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const home = document.querySelector('main.page-home');
+  if (document.querySelector('.people-roster')) {
+    const directoryScript = document.createElement('script');
+    directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=1' : '/team-directory.js?v=1';
+    document.head.append(directoryScript);
+  }
   if (document.querySelector('.profile-disclosures')) {
     const openLinkedDisclosure = () => {
       const target = document.getElementById(location.hash.slice(1));

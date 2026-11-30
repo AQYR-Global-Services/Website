@@ -19,6 +19,7 @@ for (const slug of files) {
   source = source.replace(/srcset="([^"]+)"/g, (_, candidates) =>
     `srcset="${candidates.replace(/(^|,\s*)\//g, '$1public/')}"`);
   if (slug === "about") source = source.replace("</head>", '<link rel="stylesheet" href="about-profile.css"></head>');
+  if (slug === "team") source = source.replace("</head>", '<link rel="stylesheet" href="team-directory.css"></head>');
   await writeFile(resolve(root, slug + ".html"), source);
 }
 await writeFile(resolve(root, "script.js"), await readFile(resolve(root, "public", "script.js")));
