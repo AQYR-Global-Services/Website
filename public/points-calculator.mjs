@@ -1,13 +1,13 @@
 import {calculate, priorityCodes, usesVpt} from './points-rules.mjs?v=20261023-vic491';
 import {englishTests, needsEnglishDate, legacyOet, englishBands, englishEvidenceIssue} from './english-rules.mjs?v=20261022-all-tests';
-import {states, stateCodes, regional491, getNominationProgramNotice, estimateLimits} from './state-nomination.mjs?v=20261123-sa-intake';
-import {initialiseRankingTool, rankingPrograms} from './nomination-ranking.mjs?v=20261120-wa-transport';
+import {states, stateCodes, regional491, getNominationProgramNotice, estimateLimits} from './state-nomination.mjs?v=20261130-nomination';
+import {initialiseRankingTool, rankingPrograms} from './nomination-ranking.mjs?v=20261130-nomination';
 import {lookupRegionalPostcode,regionalPostcodeCanProceed} from './regional-postcodes.mjs';
 import {initialiseOccupationPicker} from './occupation-picker.mjs';
 import {getOccupation} from './occupation-search.mjs';
 import {localizedHref,publicRouteLanguage} from './site-language.mjs';
 import {saveCalculatorHandoff,takeCalculatorHandoff,restoreCalculatorControls} from './calculator-language-state.mjs';
-import {createPointsSnapshot,createNominationSnapshot} from './points-enquiry.mjs?v=20261120-wa-transport';
+import {createPointsSnapshot,createNominationSnapshot} from './points-enquiry.mjs?v=20261130-nomination';
 
 export function scoreMaximumLabel(input,text) {
   const maximum=estimateLimits[input.state+'-'+input.visa];
@@ -109,6 +109,7 @@ export function initialisePointsCalculator() {
     host.querySelectorAll('[data-pc-state]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.pcState===input.state)));
     const chosen = stateCodes.includes(input.state) && ['189','190','491'].includes(input.visa);
     const notice=getNominationProgramNotice(input.state,input.visa);
+    const restrictionsOpen = !!programNotice.querySelector('details[open]');
     programNotice.hidden=!notice;programNotice.replaceChildren();
     if(notice){
       const title=document.createElement('h3');title.id='pc-program-notice-title';title.textContent=text(...notice.title);
@@ -118,6 +119,23 @@ export function initialisePointsCalculator() {
       for(const item of notice.items){
         const paragraph=document.createElement('p'),label=document.createElement('strong');label.textContent=text(...item.label)+text(': ','：');
         paragraph.append(label,document.createTextNode(text(...item.body)));programNotice.append(paragraph);
+      }
+      if(notice.graduateRestrictions){
+        const {title,guidance,occupations}=notice.graduateRestrictions;
+        const details=document.createElement('details');
+        const summary=document.createElement('summary');
+        const description=document.createElement('p');
+        const list=document.createElement('ul');
+        details.open=restrictionsOpen;
+        summary.textContent=text(...title);
+        description.textContent=text(...guidance);
+        for(const [code,en,zh] of occupations){
+          const item=document.createElement('li');
+          item.textContent=code+' · '+text(en,zh);
+          list.append(item);
+        }
+        details.append(summary,description,list);
+        programNotice.append(details);
       }
       const note=document.createElement('p');note.className='pc-hint';note.textContent=text(...notice.note);
       const source=document.createElement('a');source.href=notice.url;source.target='_blank';source.rel='noopener noreferrer';source.textContent=text('Read the official source ↗','查阅官方原文 ↗');

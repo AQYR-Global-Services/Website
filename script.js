@@ -633,7 +633,7 @@
     .then(module => { analyticsClient = module.initAnalytics(); })
     .catch(() => { /* Analytics must never block navigation, enquiries or scoring. */ });
   if (document.querySelector('#points-calculator')) {
-    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261123-sa-intake' : '/points-calculator.mjs?v=20261123-sa-intake')
+    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261130-nomination' : '/points-calculator.mjs?v=20261130-nomination')
       .then(module => module.initialisePointsCalculator())
       .catch(() => {
         const status = document.querySelector('#pc-live-score');

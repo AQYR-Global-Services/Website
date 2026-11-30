@@ -13,7 +13,7 @@ export const states = {
 export const stateCodes = Object.keys(states);
 // Program availability is dated guidance, not a federal scoring or eligibility gate.
 const saProgramNotice={
-  published:'2026-11-20',checked:'2026-11-23',
+  published:'2026-11-20',checked:'2026-11-30',
   url:'https://migration.sa.gov.au/news/south-australias-general-skilled-migration-program-update-20-11',
   title:['South Australia · 2026–27 program update','南澳 · 2026–27 项目更新'],
   items:[
@@ -23,7 +23,30 @@ const saProgramNotice={
     {label:['Offshore · EOI','境外 · EOI'],body:['South Australia invites suitable offshore candidates directly from their SkillSelect EOI. Offshore applicants do not need to lodge an ROI.','南澳直接从 SkillSelect 的 EOI 中邀请符合条件的境外申请人。境外申请人无需提交 ROI。']},
     {label:['Priority sectors','优先行业'],body:['Building and construction, defence, education, engineering, health and manufacturing. High-ranking candidates in other sectors may also be considered.','建筑、国防、教育、工程、医疗及制造业；其他行业中排名较高的申请人亦可能获考虑。']},
   ],
+  graduateRestrictions:{
+    title:['Occupations excluded from the SA Graduates pathway (16)','南澳毕业生路径不接受的职业（16 项）'],
+    guidance:['For these occupations, check Skilled Employment in South Australia against your circumstances. Each stream has its own requirements.','以下职业可按自身情况核对南澳技术就业路径的条件。'],
+    occupations:[
+      ["141111", "Cafe or Restaurant Manager", "咖啡馆或餐厅经理"],
+      ["141999", "Accommodation and Hospitality Managers nec", "其他住宿及餐饮服务经理"],
+      ["321111", "Automotive Electrician", "汽车电工"],
+      ["321211", "Motor Mechanic (General)", "汽车维修技师（普通）"],
+      ["321212", "Diesel Motor Mechanic", "柴油机维修技师"],
+      ["332111", "Floor Finisher", "地板铺装工"],
+      ["332211", "Painting Trades Worker", "油漆工"],
+      ["333111", "Glazier", "玻璃安装工"],
+      ["351111", "Baker", "面包师"],
+      ["351311", "Chef", "主厨"],
+      ["351411", "Cook", "厨师"],
+      ["362213", "Landscape Gardener", "园林园艺师"],
+      ["393311", "Upholsterer", "家具软包工"],
+      ["411311", "Diversional Therapist", "康乐治疗师"],
+      ["411411", "Enrolled Nurse", "登记护士"],
+      ["411611", "Massage Therapist", "按摩治疗师"]
+    ],
+  },
   sources:[
+    {label:['SA occupation list by pathway ↗','南澳各路径职业清单 ↗'],url:'https://migration.sa.gov.au/before-applying/work-in-sa/occupation-lists/occupations-list'},
     {label:['SA graduates · Official selection rules ↗','南澳毕业生 · 官方筛选说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/south-australian-graduates'},
     {label:['Skilled employment in SA · Official selection rules ↗','南澳技术就业 · 官方筛选说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/skilled-employment-in-south-australia'},
     {label:['Outer regional employment · Official selection rules ↗','外偏远地区就业 · 官方筛选说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/outer-regional-skilled-employment'},
@@ -47,14 +70,16 @@ const qldProgramNotice={
   note:['These are the published 2026–27 requirements, not an eligibility decision, invitation promise or change to federal points. The announcement does not specify a separate commencement or old-ROI transition date. Confirm the current intake, occupation and full pathway requirements before applying.','以上为已公布的 2026–27 条件，不代表资格判断、保证获邀或联邦加分变化。公告未另列生效或旧 ROI 过渡日期；申请前请核对当前轮次、职业及完整路径条件。'],
 };
 const tasAssessmentNotice={
-  published:'2026-10-29',checked:'2026-11-04',
+  published:null,checked:'2026-11-30',
   url:'https://www.migration.tas.gov.au/news/processing_times_and_allocation_usage',
   title:['Tasmania · Nomination assessment','塔州 · 提名评审说明'],
   items:[
+    {label:['Motor mechanics, service technicians and massage therapists','汽车维修技师、保养技师和按摩治疗师'],body:['If Tasmania invited you to apply for nomination before 1 December 2026, the rules at invitation apply even if you lodge in December. Invitations issued from 1 December use the new employment-matching rules. An earlier ROI alone does not preserve the old rules.','2026 年 12 月 1 日前已获塔州邀请递交州提名申请的，即使在 12 月递交，也按获邀时的规则评估。12 月 1 日起获邀的，适用新的就业匹配要求。仅提前提交 ROI 不能沿用旧规。']},
     {label:['Six-week reference','六周参考'],body:['Migration Tasmania now uses a six-week rolling invitation-score average instead of three months. The latest round and rolling average are changing assessment references, not extra points or fixed invitation cutoffs.','塔州现采用六周滚动邀请分数均值，取代原三个月均值。最近轮分数与滚动均值是动态评审参考，不是额外加分或固定邀请线。']},
     {label:['Unverified attributes','未获核实的属性'],body:['If claimed attributes are not verified, a revised score above the most recent round’s lowest score may still be approved. A revised score below both that round’s lowest score and the six-week average will be declined.','若申报属性未获核实，修正分高于最近邀请轮最低分，仍可能获批；若同时低于最近轮最低分及六周均值，则会被拒。']},
     {label:['Gold and evidence','Gold 与证据'],body:['A Gold holder who does not meet the Gold attribute will be declined regardless of total points. Deliberately inflated attribute claims will also be declined.','Gold 持有人若不满足对应 Gold 属性，无论总分多少均会被拒；故意虚报属性抬高分数亦会被拒。']},
   ],
+  sources:[{label:['1 December employment rules and invitation dates ↗','12 月 1 日就业匹配要求及获邀日期说明 ↗'],url:'https://www.migration.tas.gov.au/news/2024-25_program_open_to_rois'}],
   note:['This does not change the priority-attribute calculator. The source does not resolve equality or intermediate revised-score cases; no automatic approval or refusal is inferred here. Check the live figures and evidence before applying.','此说明不改变优先属性计分。官方未明确等于阈值或介于两项参考值之间的处理，工具不据此自动判定获批或拒绝；申请前须核对最新数据及证据。'],
 };
 const waProcessNotice={
@@ -71,14 +96,23 @@ const waProcessNotice={
   sources:[{label:['WA · Current 2026–27 criteria PDF ↗','西澳 · 当前 2026–27 细则 PDF ↗'],url:'https://migration.wa.gov.au/sites/default/files/2026-11/SNMP%20Criteria%2026-27.pdf'}],
   note:['This guidance does not change federal EOI points, guarantee nomination timing or guarantee a visa. No separate commencement or transition date was verified; a check date does not confirm the intake is open. Check the current official rules and Steps 5 and 6.','此说明不改变联邦 EOI 计分，不保证提名时间或签证结果。尚未核实独立生效或过渡日期，核对日期也不代表项目已开放；须核对当前官方细则及第 5、6 步流程。'],
 };
+const actDeadlineNotice={
+  checked:'2026-11-30',
+  url:'https://www.act.gov.au/migration',
+  title:['ACT nomination application deadline','ACT 州提名申请到期日'],
+  items:[{label:['24–28 November 2026','2026 年 11 月 24–28 日'],body:['ACT automatically extended nomination applications originally expiring during this period to 1 December 2026.','原定在此期间到期的 ACT 州提名申请，已自动延期至 2026 年 12 月 1 日。']}],
+  note:['Check the updated expiry date in your ACT application portal.','请登录 ACT 申请门户核对更新后的到期日。'],
+};
 export function getNominationProgramNotice(state,visa,now=new Date()){
   if(['190','491'].includes(visa)&&state==='tas')return tasAssessmentNotice;
   if(['190','491'].includes(visa)&&state==='wa')return waProcessNotice;
   if(!['190','491'].includes(visa))return null;
   if(state==='sa')return saProgramNotice;
-  if(state!=='qld')return null;
+  if(state!=='qld' && state!=='act')return null;
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(part=>[part.type,part.value]));
-  const beforeOpening=`${parts.year}-${parts.month}-${parts.day}`<'2026-11-06';
+  const today=`${parts.year}-${parts.month}-${parts.day}`;
+  if(state==='act')return today>='2026-11-24' && today<='2026-12-01' ? actDeadlineNotice : null;
+  const beforeOpening=today<'2026-11-06';
   const opening={label:['ROI opening','ROI 开放日期'],body:beforeOpening?
     ['ROIs are scheduled to open on 6 November 2026. This intake is upcoming; do not treat the publication of requirements as confirmation that ROIs are already open.','ROI 计划于 2026 年 11 月 6 日开放，目前尚未到公告开放日期；条件公布不代表 ROI 已开放。']:
     ['The announced ROI opening date is 6 November 2026. Confirm current access and any later notice on the official site; this calculator does not verify live program availability.','公告 ROI 开放日期为 2026 年 11 月 6 日；请到官网确认当前入口及后续公告，本工具不实时确认项目是否开放。']};

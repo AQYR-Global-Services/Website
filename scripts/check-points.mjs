@@ -269,6 +269,14 @@ const saNotice = getNominationProgramNotice('sa','190');
 assert.equal(saNotice,getNominationProgramNotice('sa','491'));
 assert.equal(getNominationProgramNotice('sa','189'),null);
 assert.match(saNotice.url,/south-australias-general-skilled-migration-program-update-20-11$/);
+const restrictedCodes = saNotice.graduateRestrictions.occupations.map(([code])=>code);
+assert.deepEqual(restrictedCodes, '141111 141999 321111 321211 321212 332111 332211 333111 351111 351311 351411 362213 393311 411311 411411 411611'.split(' '));
+for(const visa of ['190','491']){
+  assert.ok(getNominationProgramNotice('act',visa,new Date('2026-12-01T12:59:59Z')));
+  assert.equal(getNominationProgramNotice('act',visa,new Date('2026-12-01T13:00:00Z')),null);
+  assert.match(getNominationProgramNotice('tas',visa).items[0].body[0],/before 1 December 2026.*even if you lodge in December/);
+}
+assert.equal(getNominationProgramNotice('act','189',new Date('2026-11-30T02:00:00Z')),null);
 const saGuidance = saNotice.items.flatMap(item=>item.body).join(' ');
 assert.match(saGuidance,/open to people living and working in South Australia/);
 assert.match(saGuidance,/已向在南澳居住并工作的人士开放 ROI/);
