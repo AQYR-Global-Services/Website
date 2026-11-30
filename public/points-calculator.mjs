@@ -78,6 +78,9 @@ export function initialisePointsCalculator() {
   host.querySelector('[data-pc-state-info]').before(common);
   for(const selector of ['[data-pc-federal]','[data-pc-vpt]'])federalPanel.append(host.querySelector(selector));
   let lastPathway='';
+  let previousScoreContext = '';
+  let enableFeedback = false;
+  let lastScoreMarkup, lastBreakdownMarkup;
   const labels = {
     state:['state','州'], visa:['visa','签证类别'], age:['age','年龄'], english:['English','英语'],
     regionalConfirmed:['491 regional location and obligations confirmation','491 偏远地区地点及限制确认'],
@@ -102,7 +105,7 @@ export function initialisePointsCalculator() {
     node.querySelectorAll('input, select').forEach(el => {el.disabled = !visible;});
   }
   function rows(items) {
-    return '<dl>' + Object.entries(items).map(([key,value]) => '<div><dt>'+label(key)+'</dt><dd>'+(value == null ? text('Pending','待核对') : value)+'</dd></div>').join('') + '</dl>';
+    return '<dl>' + Object.entries(items).map(([key,value]) => '<div data-points-row="'+key+'"><dt>'+label(key)+'</dt><dd>'+(value == null ? text('Pending','待核对') : value)+'</dd></div>').join('') + '</dl>';
   }
   function update() {
     const input = values();
@@ -341,7 +344,26 @@ export function initialisePointsCalculator() {
       if (result.missing.length) markup += '<p class="pc-pending">'+text('To complete: ','待完成：')+result.missing.map(label).join(text(', ','、'))+text('.','。')+'</p>';
       if (federal && result.total != null) markup += '<p class="pc-score-status">'+(result.total >=65 ? text('At or above the 65-point federal minimum. This does not establish eligibility or guarantee invitation.','达到联邦 65 分最低分数要求，但不代表资格成立或保证获邀。') : text('Below the federal 65-point minimum.','未达到联邦 65 分最低分数要求。'))+'</p>';
     }
-    host.querySelector('#pc-live-score').innerHTML = markup;
+    const scoreContext = [pathwayKey, rankingTool.selected(), root.dataset.lang].join('/');
+    const feedback = enableFeedback && previousScoreContext === scoreContext &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    previousScoreContext = scoreContext;
+    const scores = host.querySelector('#pc-live-score');
+    if (markup !== lastScoreMarkup) {
+      const previous = new Map([...scores.querySelectorAll('[data-score]')].map(node => [node.dataset.score, Number(node.textContent)]));
+      scores.innerHTML = markup;
+      lastScoreMarkup = markup;
+      if (feedback) for (const node of scores.querySelectorAll('[data-score]')) {
+        const delta = Number(node.textContent) - previous.get(node.dataset.score);
+        if (!Number.isFinite(delta) || delta === 0) continue;
+        const badge = document.createElement('span');
+        badge.className = 'pc-score-delta';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
+        node.nextElementSibling.after(badge);
+        badge.addEventListener('animationend', () => badge.remove(), {once: true});
+      }
+    }
     host.querySelector('#pc-breakdown-title').textContent=nomination?text('Federal EOI breakdown','联邦 EOI 计分明细'):text('Points breakdown','计分明细');
     host.querySelector('.pc-assumptions summary').textContent=nomination?text('Federal EOI assumptions','联邦 EOI 计算前提'):text('Assumptions & important notes','计算前提与重要提示');
     show('.pc-breakdown', chosen);
@@ -349,7 +371,16 @@ export function initialisePointsCalculator() {
     const displayedBreakdown={...result.breakdown};
     const missingRows={overseas:'employment',australian:'employment',vptEducation:'education',vptPartner:'partner',occupation:'skill','occupation-level':'skill','earnings-status':'earnings',salary:'earnings','partner-code':'partner'};
     for(const key of result.missing){const row=missingRows[key]||key;if(Object.hasOwn(displayedBreakdown,row))displayedBreakdown[row]=null;}
-    host.querySelector('#pc-breakdown').innerHTML = chosen ? rows(displayedBreakdown)+(federal && result.nomination ? '<p>'+text('Conditional nomination: +','有条件州提名：+')+result.nomination+'</p>':'') : '';
+    const breakdown = host.querySelector('#pc-breakdown');
+    const breakdownMarkup = chosen ? rows(displayedBreakdown)+(federal && result.nomination ? '<p>'+text('Conditional nomination: +','有条件州提名：+')+result.nomination+'</p>':'') : '';
+    if (breakdownMarkup !== lastBreakdownMarkup) {
+      const previous = new Map([...breakdown.querySelectorAll('[data-points-row]')].map(row => [row.dataset.pointsRow, row.lastElementChild.textContent]));
+      breakdown.innerHTML = breakdownMarkup;
+      lastBreakdownMarkup = breakdownMarkup;
+      if (feedback) for (const row of breakdown.querySelectorAll('[data-points-row]')) {
+        if (previous.has(row.dataset.pointsRow) && previous.get(row.dataset.pointsRow) !== row.lastElementChild.textContent) row.classList.add('pc-row-changed');
+      }
+    }
     const notes = [];
     if (result.issues.includes('age-limit')) notes.push(text('189 / 190 / 491 requires being under 45 when invited. Age 45+ cannot produce a qualifying total here.','189／190／491 要求签证获邀时未满 45 岁，45 岁及以上不显示可用总分。'));
     if (result.issues.includes('english-minimum')) notes.push(text('At least Competent English is required. Other points cannot replace this requirement.','需至少达到 Competent English，其他分数不能替代此要求。'));
@@ -390,6 +421,7 @@ export function initialisePointsCalculator() {
   host.querySelector('#pc-live-score').addEventListener('click',event=>{if(event.target.closest('[data-pc-review-nomination]'))rankingTool.review();});
   form.addEventListener('submit', event=>event.preventDefault());
   form.addEventListener('reset', () => {
+    previousScoreContext = '';
     const selectedState=form.elements.namedItem('state').value;
     const selectedVisa=form.elements.namedItem('visa').value;
     rankingTool.reset();
@@ -433,4 +465,5 @@ export function initialisePointsCalculator() {
       try { saveCalculatorHandoff(sessionStorage, host.querySelectorAll('input, select'), target); } catch {}
     });
   }
+  enableFeedback = true;
 }

@@ -1003,3 +1003,25 @@ body:has(.top.is-compact) .sponsorship-guide>.page-jump,body:has(.top.is-compact
 .enquiry-verification{margin:18px 0;min-width:0;max-width:100%}
 
 .enquiry-status:empty{display:none}
+.pc-score-delta { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pc-score-delta {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #d0efda;
+    color: #174e37;
+    line-height: 1.4;
+    font-size: 13px;
+    font-weight: 600;
+    animation: pc-delta 1150ms ease-out both;
+  }
+  .pc-row-changed { animation: pc-row-flash 1050ms ease-out both; }
+  @keyframes pc-delta {
+    0% { transform: translateY(4px); opacity: 0; }
+    15%, 72% { transform: none; opacity: 1; }
+    100% { transform: translateY(-5px); opacity: 0; }
+  }
+  @keyframes pc-row-flash { from { background-color: #c9ead3; } to { background-color: transparent; } }
+}

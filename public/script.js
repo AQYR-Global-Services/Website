@@ -446,6 +446,23 @@
     .map(link => ({ link, target: document.getElementById(link.hash.slice(1)) }))
     .filter(item => item.target);
   let scrollFrame = 0;
+  const readingSteps = document.querySelector('.page-approach .steps');
+  const stepNumbers = readingSteps ? [...readingSteps.querySelectorAll('.step > small')] : [];
+  function updateStepProgress() {
+    if (!stepNumbers.length || motionPreference.matches) return;
+    const top = readingSteps.getBoundingClientRect().top;
+    const centers = stepNumbers.map(number => {
+      const rect = number.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    });
+    const start = centers[0], length = centers.at(-1) - start;
+    if (length <= 0) return;
+    const cursor = window.innerHeight * .48;
+    readingSteps.style.setProperty('--track-start', (start - top) + 'px');
+    readingSteps.style.setProperty('--track-height', length + 'px');
+    readingSteps.style.setProperty('--track-progress', Math.min(1, Math.max(0, (cursor - start) / length)));
+    stepNumbers.forEach((number, i) => number.toggleAttribute('data-reached', centers[i] <= cursor));
+  }
   const historyLayout = document.querySelector('.profile-history-inner');
   const currentBrandChapter = historyLayout?.querySelector('.profile-chapter[data-brand="aqyr"] .chapter-copy');
   if (currentBrandChapter) {
@@ -472,6 +489,7 @@
   });
   function updateScrollState() {
     scrollFrame = 0;
+    updateStepProgress();
     if (currentBrandChapter) {
       const brand = currentBrandChapter.getBoundingClientRect().top <= window.innerHeight * .56 ? 'aqyr' : 'hiremii';
       if (historyLayout.dataset.brand !== brand) historyLayout.dataset.brand = brand;
@@ -616,7 +634,7 @@
   }
 
   if (document.querySelector('[data-case-preview]')) {
-    import(location.pathname.endsWith('.html') ? './public/case-document-preview.mjs?v=hover-preview' : '/case-document-preview.mjs?v=hover-preview')
+    import(location.pathname.endsWith('.html') ? './public/case-document-preview.mjs?v=document-motion' : '/case-document-preview.mjs?v=document-motion')
       .then(module => module.initCaseDocumentPreview())
       .catch(() => { /* Direct links still open the redacted previews. */ });
   }
@@ -633,7 +651,7 @@
     .then(module => { analyticsClient = module.initAnalytics(); })
     .catch(() => { /* Analytics must never block navigation, enquiries or scoring. */ });
   if (document.querySelector('#points-calculator')) {
-    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261130-nomination' : '/points-calculator.mjs?v=20261130-nomination')
+    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261201-feedback' : '/points-calculator.mjs?v=20261201-feedback')
       .then(module => module.initialisePointsCalculator())
       .catch(() => {
         const status = document.querySelector('#pc-live-score');

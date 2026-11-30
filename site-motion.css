@@ -1,5 +1,15 @@
 .brand-wordmark { display: inline-grid; position: relative; }
 .case-hover-preview[hidden] { display: none; }
+.case-document-dialog { transform-origin: top left; }
+@media (max-width: 600px) {
+  .case-document-dialog[open] {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
 
 .case-hover-preview {
   position: fixed;
@@ -18,6 +28,33 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
+  .page-approach .steps { position: relative; }
+  .page-approach .steps::before, .page-approach .steps::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: var(--track-start, 0);
+    height: var(--track-height, 0);
+    width: 2px;
+    background: #d3dfd6;
+    pointer-events: none;
+  }
+  .page-approach .steps::after {
+    background: #31946a;
+    transform: scaleY(var(--track-progress, 0));
+    transform-origin: top;
+  }
+  .page-approach .steps > .step { position: relative; z-index: 1; }
+  .page-approach .step > small {
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    background: #ecf2ed;
+    transition: background-color 180ms, color 180ms;
+  }
+  .page-approach .step > small[data-reached] { background: #22563f; color: white; }
   .motion-ready .reveal[data-reveal="card"] {
     --reveal-y: 18px;
     transition: opacity 480ms cubic-bezier(.16, 1, .3, 1), transform 480ms cubic-bezier(.16, 1, .3, 1);

@@ -48,13 +48,17 @@ function initHoverPreview(links) {
       if (!thumbnail.hidden) position();
     });
     link.addEventListener('pointerleave', hide);
-    link.addEventListener('click', hide);
   });
   window.addEventListener('scroll', hide, { passive: true, capture: true });
   window.addEventListener('blur', hide);
   window.addEventListener('pagehide', hide);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
   hoverMode.addEventListener('change', hide);
+  return link => {
+    const origin = activeLink === link && !thumbnail.hidden ? thumbnail.getBoundingClientRect() : link.getBoundingClientRect();
+    hide();
+    return origin;
+  };
 }
 
 export function initCaseDocumentPreview() {
@@ -73,6 +77,30 @@ export function initCaseDocumentPreview() {
   let opener;
   let selected = 'nomination';
   let previousOverflow;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 600px)');
+  let panelMotion;
+  let closing = false;
+  function animatePanel(origin, exit) {
+    if (reduced.matches || !dialog.animate) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const start = phone.matches ? 'translateY(100%)' :
+      `translate(${origin.left - bounds.left}px, ${origin.top - bounds.top}px) scale(${origin.width / bounds.width}, ${origin.height / bounds.height})`;
+    const frames = [{ transform: start, opacity: .6 }, { transform: 'none', opacity: 1 }];
+    return dialog.animate(exit ? frames.reverse() : frames, {
+      duration: exit ? 180 : 250, easing: 'cubic-bezier(.2,.75,.25,1)'
+    });
+  }
+  function dismiss() {
+    if (closing) return;
+    closing = true;
+    panelMotion?.cancel();
+    panelMotion = animatePanel(opener.getBoundingClientRect(), true);
+    if (panelMotion) panelMotion.finished.then(() => dialog.close(), () => { if (closing) dialog.close(); });
+    else dialog.close();
+  }
+  reduced.addEventListener('change', () => { if (reduced.matches) panelMotion?.cancel(); });
   const isZh = () => document.documentElement.dataset.lang === 'zh';
   const safeSource = safeCasePreviewSource;
 
@@ -104,7 +132,7 @@ export function initCaseDocumentPreview() {
   }
 
   const previewLinks = document.querySelectorAll('[data-case-preview]');
-  initHoverPreview(previewLinks);
+  const takeOrigin = initHoverPreview(previewLinks);
   previewLinks.forEach(link => link.addEventListener('click', event => {
     // Modified clicks retain the standard, no-JS link to the redacted image.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -116,12 +144,18 @@ export function initCaseDocumentPreview() {
     if (!display(safeSource(opener.dataset.nominationSrc) ? 'nomination' : 'visa')) return;
     event.preventDefault();
     previousOverflow = document.documentElement.style.overflow;
+    const origin = takeOrigin(link);
     dialog.showModal();
     document.documentElement.style.overflow = 'hidden';
+    panelMotion = animatePanel(origin, false);
     dialog.querySelector('[data-close-preview]').focus({ preventScroll: true });
   }));
-  switches.forEach(button => button.addEventListener('click', () => display(button.dataset.documentKind)));
-  dialog.querySelector('[data-close-preview]').addEventListener('click', () => dialog.close());
+  switches.forEach(button => button.addEventListener('click', () => {
+    if (closing || selected === button.dataset.documentKind || !display(button.dataset.documentKind)) return;
+    if (!reduced.matches) region.animate?.([{opacity: .35}, {opacity: 1}], { duration: 160 });
+  }));
+  dialog.querySelector('[data-close-preview]').addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
     const targets = [...dialog.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]')]
@@ -133,8 +167,10 @@ export function initCaseDocumentPreview() {
       (event.shiftKey ? last : first)?.focus({ preventScroll: true });
     }
   });
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
   dialog.addEventListener('close', () => {
+    closing = false;
+    panelMotion?.cancel();
     document.documentElement.style.overflow = previousOverflow || '';
     opener?.focus({ preventScroll: true });
   });
