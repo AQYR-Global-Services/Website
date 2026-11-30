@@ -648,8 +648,7 @@ assert.match(entranceStyles, /@media \(max-width: 600px\)[\s\S]*--entrance-time:
 assert.match(entranceStyles, /animation: home-curtain-exit/);
 assert.match(script, /const moduleMotion = new Map\(\)/);
 assert.match(script, /registerMotion\('\.legal-copy>\*/);
-assert.match(script, /registerMotion\('\.faq-item, \.comparison-wrap, \.form-demo[^']*', 'fade'\)/);
-assert.match(script, /registerMotion\('\.step', 'side'\)/);
+assert.match(script, /'main article',[\s\S]*'\.step',[\s\S]*'\.faq-item',[\s\S]*'\.form-demo',[\s\S]*'card'\)/);
 assert.match(script, /node\.closest\('\.hero, \.page-jump, \.case-directory'\)/);
 assert.match(script, /moduleMotion\.has\(parent\)/);
 assert.match(script, /observer\.unobserve\(node\)/);
@@ -684,7 +683,7 @@ assert.match(sharedStyles, /html\[data-lang=zh\] :is\([^\n]+\)\{text-wrap:wrap\}
 assert.match(sharedStyles, /\.text-tail\{white-space:nowrap\}/);
 assert.match(await readFile(resolve(root, "content/case-studies.html"), "utf8"), /&lt;span class=&quot;text-tail&quot;&gt;不能省略前期工作。&lt;\/span&gt;/);
 assert.match(sharedStyles, /\.case-reading-content \.case-outcome\{display:block\}/);
-assert.match(script, /registerMotion\('[^']*\.la-industry', 'settle'\)/);
+assert.match(await readFile(resolve(root, 'site-motion.css'), 'utf8'), /\[data-reveal="card"\][\s\S]*cubic-bezier\(\.16, 1, \.3, 1\)/);
 assert.match(script, /querySelectorAll\('[^']*\.la-industries'\)\.forEach\(group/);
 assert.match(sharedStyles, /\.la-industry:hover\{translate:0 -4px/);
 assert.match(sharedStyles, /@media\(prefers-reduced-motion:reduce\)\{\.la-industry\{transition:none\}\.la-industry:hover\{translate:none\}\}/);

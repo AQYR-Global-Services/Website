@@ -10,6 +10,14 @@
   const form = document.querySelector('#enquiry-form');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const home = document.querySelector('main.page-home');
+  if (document.querySelector('.profile-disclosures')) {
+    const openLinkedDisclosure = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.matches('.profile-disclosures details')) target.open = true;
+    };
+    openLinkedDisclosure();
+    window.addEventListener('hashchange', openLinkedDisclosure);
+  }
   const pageTiming = performance.getEntriesByType('navigation')[0];
   const replayEntrance = window.location.hostname === '127.0.0.1' &&
     new URLSearchParams(window.location.search).get('preview') === 'entrance';
@@ -438,6 +446,17 @@
     .map(link => ({ link, target: document.getElementById(link.hash.slice(1)) }))
     .filter(item => item.target);
   let scrollFrame = 0;
+  const historyLayout = document.querySelector('.profile-history-inner');
+  const currentBrandChapter = historyLayout?.querySelector('.profile-chapter[data-brand="aqyr"] .chapter-copy');
+  if (currentBrandChapter) {
+    const panel = document.createElement('div');
+    panel.className = 'history-panel';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.append(...historyLayout.querySelectorAll('.history-brand'));
+    historyLayout.append(panel);
+    historyLayout.dataset.brand = 'hiremii';
+    scheduleScrollUpdate();
+  }
   let activePageLink = null;
   let preferredPageLink = pageLinks.find(item => item.link.hash === window.location.hash) || null;
   pageLinks.forEach(item => {
@@ -448,6 +467,10 @@
   });
   function updateScrollState() {
     scrollFrame = 0;
+    if (currentBrandChapter) {
+      const brand = currentBrandChapter.getBoundingClientRect().top <= window.innerHeight * .56 ? 'aqyr' : 'hiremii';
+      if (historyLayout.dataset.brand !== brand) historyLayout.dataset.brand = brand;
+    }
     if (!motionPreference.matches && !document.hidden) {
       const viewport = window.innerHeight;
       // Read all frame positions before writing styles. The frames themselves stay still.
@@ -495,6 +518,77 @@
     if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollState);
   }
   window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+  // Ease stepped desktop wheels on the real document scroll position. Touch,
+  // precision-wheel deltas and nested scrollers keep their platform momentum.
+  const smoothWheel = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let wheelFrame = 0;
+  let wheelTarget = 0;
+  let lastWheelPosition = 0;
+  let lastWheelFrameTime = 0;
+  function stopWheel() {
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+  }
+  function advanceWheel(time) {
+    wheelFrame = 0;
+    const position = window.scrollY;
+    if (Math.abs(position - lastWheelPosition) > 1) return;
+    const remaining = wheelTarget - position;
+    const settled = Math.abs(remaining) <= 2;
+    const elapsed = Math.max(1, time - lastWheelFrameTime);
+    const step = Math.max(1, Math.abs(remaining) * (1 - Math.exp(-elapsed / 55)));
+    const next = settled ? wheelTarget : position + Math.sign(remaining) * step;
+    window.scrollTo({ top: next, behavior: 'instant' });
+    lastWheelPosition = window.scrollY;
+    lastWheelFrameTime = time;
+    if (!settled) wheelFrame = requestAnimationFrame(advanceWheel);
+  }
+  function onPageWheel(event) {
+    const delta = event.deltaY;
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || event.deltaX || !delta ||
+        (event.deltaMode === 0 && (Math.abs(delta) < 48 || !Number.isInteger(delta)))) {
+      stopWheel();
+      return;
+    }
+    for (const element of event.composedPath()) {
+      if (element === document.body || !(element instanceof Element)) break;
+      if (element.matches('dialog, input, textarea, select, [contenteditable="true"]') ||
+          (element.scrollHeight > element.clientHeight && /auto|scroll|overlay/.test(getComputedStyle(element).overflowY))) {
+        stopWheel();
+        return;
+      }
+    }
+    const position = window.scrollY;
+    const maximum = root.scrollHeight - root.clientHeight;
+    if (maximum <= 0 || (delta > 0 ? position >= maximum : position <= 0) ||
+        getComputedStyle(document.body).overflowY === 'hidden' || getComputedStyle(root).overflowY === 'hidden') {
+      stopWheel();
+      return;
+    }
+    event.preventDefault();
+    if (Math.abs(position - lastWheelPosition) > 1) stopWheel();
+    if (!wheelFrame || (wheelTarget - position) * delta < 0) {
+      wheelTarget = position;
+    }
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientHeight : 1;
+    wheelTarget = Math.min(maximum, Math.max(0, wheelTarget + delta * unit));
+    if (!wheelFrame) {
+      lastWheelPosition = position;
+      lastWheelFrameTime = performance.now();
+      wheelFrame = requestAnimationFrame(advanceWheel);
+    }
+  }
+  function updateWheelPreference() {
+    stopWheel();
+    if (smoothWheel.matches) window.addEventListener('wheel', onPageWheel, { passive: false });
+    else window.removeEventListener('wheel', onPageWheel);
+  }
+  smoothWheel.addEventListener('change', updateWheelPreference);
+  updateWheelPreference();
+  for (const event of ['pointerdown', 'touchstart', 'keydown', 'focusin', 'hashchange', 'popstate', 'pagehide']) {
+    window.addEventListener(event, stopWheel, { passive: true, capture: true });
+  }
   window.addEventListener('resize', scheduleScrollUpdate);
   window.addEventListener('load', scheduleScrollUpdate);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleScrollUpdate).observe(document.body);
@@ -878,7 +972,7 @@
       document.querySelectorAll(selector).forEach(node => moduleMotion.set(node, effect));
     };
     registerMotion('main .reveal', 'rise');
-    registerMotion('.la-home-entry, .la-explainer', 'fade');
+    registerMotion('.la-explainer', 'fade');
     document.querySelectorAll('.intro, .scene-intro, .experience-track, .case-detailed').forEach(group => {
       moduleMotion.delete(group);
       group.classList.remove('reveal', 'on');
@@ -886,11 +980,15 @@
     registerMotion('.intro>div, .intro>p, .planning-heading, .case-group-intro, .case-heading', 'fade');
     registerMotion('.scene-copy', 'side');
     // Marquee logos must stay visible when cloned beyond the reveal observer's initial nodes.
-    registerMotion('.scene-photo, .audience, .specialism-card, .office, .comparison-card, .experience-volume, .case-outcome, .la-industry', 'settle');
-    registerMotion('.person, .judgement-notes>article, .planning-columns>article, .company-service-columns>article, .experience-insights>article, .case-context, .case-work', 'rise');
-    registerMotion('.step', 'side');
-    registerMotion('.faq-item, .comparison-wrap, .form-demo, .processing-times-entry, .service-links, .planning-note, .planning-review>p', 'fade');
+    registerMotion('.scene-photo', 'settle');
+    registerMotion('.comparison-wrap, .service-links, .planning-review>p', 'fade');
     registerMotion('.legal-copy>*, .section>.wrap>.label, .section>.wrap>h2, .section>.wrap>.note, .trust-row>*, .cta-inner>*, .footer-main, .footer-compliance, .footer-bottom', 'fade');
+    registerMotion([
+      'main article', '.step', '.specialism-card', '.case-map', '.experience-volume',
+      '.faq-item', '.processing-times-entry', '.planning-note', '.form-demo', '#office-map',
+      '.la-home-entry', '.la-official', '.la-preparation-grid > div',
+      '.pc-section', '.pc-summary', '.profile-disclosures > details'
+    ].join(', '), 'card');
 
     // Neighbouring cards have a small stagger; text never waits in a long queue.
     document.querySelectorAll('.grid2, .grid3, .specialism-grid, .team-support, .partner-grid, .planning-columns, .company-service-columns, .cta-inner, .trust-row, .la-industries').forEach(group => {
@@ -900,10 +998,16 @@
     });
 
     const revealNodes = [...moduleMotion.keys()].filter(node => {
-      if (node.closest('.hero, .page-jump, .case-directory')) return false;
+      if (node.closest('.hero, .page-jump, .case-directory') && !node.matches('.case-map')) {
+        node.classList.remove('reveal');
+        return false;
+      }
       // Avoid double movement when a module already includes its own children.
       for (let parent = node.parentElement; parent; parent = parent.parentElement) {
-        if (moduleMotion.has(parent)) return false;
+        if (moduleMotion.has(parent)) {
+          node.classList.remove('reveal');
+          return false;
+        }
       }
       return true;
     });
@@ -917,6 +1021,36 @@
         if (entry.isIntersecting) showModule(entry.target);
       });
     }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
+    const atPageStart = window.scrollY === 0 && !location.hash && pageTiming?.type !== 'back_forward';
+    // Animate only the filter, so a photo can keep its parallax and a heading its card entrance.
+    const compactScreen = window.matchMedia('(max-width: 600px)');
+    const focusAnimations = new Set();
+    const focusObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const node = entry.target;
+        focusObserver.unobserve(node);
+        if (motionPreference.matches || node.matches(':focus-within')) continue;
+        const radius = node.tagName === 'IMG' ? 5 : 3;
+        const animation = node.animate([
+          { filter: 'blur(' + (compactScreen.matches ? radius * .5 : radius) + 'px)' },
+          { filter: 'blur(0px)' }
+        ], { duration: compactScreen.matches ? 320 : 480, easing: 'cubic-bezier(.22, .75, .25, 1)' });
+        focusAnimations.add(animation);
+        animation.onfinish = animation.oncancel = () => focusAnimations.delete(animation);
+      }
+    });
+    document.querySelectorAll('main :is(h1,h2,h3), main img:is([src^="/scenes/"],[src^="/team/"],[src^="public/scenes/"],[src^="public/team/"])').forEach(node => {
+      if (node.closest('form, .pc-layout, .home-entrance-ready .hero')) return;
+      if (!atPageStart && node.getBoundingClientRect().top < window.innerHeight) return;
+      if (node instanceof HTMLImageElement && !node.complete) {
+        node.addEventListener('load', () => {
+          if (!motionPreference.matches) focusObserver.observe(node);
+        }, { once: true });
+      } else {
+        focusObserver.observe(node);
+      }
+    });
     revealNodes.forEach(node => {
       node.classList.add('reveal');
       node.dataset.reveal = moduleMotion.get(node);
@@ -927,7 +1061,12 @@
         }
       });
       // Already-read content and an initial deep link should never disappear.
-      if (node.getBoundingClientRect().top < window.innerHeight) {
+      const bounds = node.getBoundingClientRect();
+      const isCard = moduleMotion.get(node) === 'card';
+      // First-screen cards are immediately readable. On restored/deep-linked
+      // pages, cards on either side still wait until scrolled into view.
+      const alreadyVisible = isCard ? bounds.bottom > 0 && bounds.top < window.innerHeight - 24 : bounds.top < window.innerHeight;
+      if (node.getClientRects().length && alreadyVisible) {
         node.classList.add('on');
         node.classList.remove('reveal');
       }
@@ -945,13 +1084,15 @@
       catch { return; }
       if (!target) return;
       revealNodes.forEach(node => {
-        if (target.contains(node) || node.contains(target)) showModule(node, true);
+        if (node.contains(target) || (moduleMotion.get(node) !== 'card' && target.contains(node))) showModule(node, true);
       });
     });
     motionPreference.addEventListener('change', event => {
       if (event.matches) {
         root.classList.remove('motion-ready');
         observer.disconnect();
+        focusObserver.disconnect();
+        focusAnimations.forEach(animation => animation.cancel());
         revealNodes.forEach(node => {
           node.classList.add('on');
           node.classList.remove('reveal');

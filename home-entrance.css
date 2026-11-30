@@ -4,6 +4,8 @@
   .home-brand-curtain,
   .page-home.home-entrance-ready {
     --entrance-time: 1850ms;
+    --title-blur: 3px;
+    --photo-blur: 5px;
     --arrival-ease: cubic-bezier(.19, 1, .22, 1);
   }
 
@@ -72,7 +74,7 @@
 
   @media (max-width: 600px) {
     .home-brand-curtain,
-    .page-home.home-entrance-ready { --entrance-time: 1420ms; }
+    .page-home.home-entrance-ready { --entrance-time: 1420ms; --title-blur: 1.5px; --photo-blur: 2.5px; }
     .home-brand-signature { width: 78vw; }
   }
 }
@@ -100,11 +102,11 @@
 }
 
 @keyframes home-title-arrival {
-  0%, 64% { transform: translateY(.58em); clip-path: inset(0 0 40% 0); }
-  100% { transform: none; clip-path: inset(-5%); }
+  0%, 64% { transform: translateY(.58em); clip-path: inset(0 0 40% 0); filter: blur(var(--title-blur)); }
+  100% { transform: none; clip-path: inset(-5%); filter: none; }
 }
 
 @keyframes home-photo-reveal {
-  0%, 53% { transform: scale(1.13); }
-  100% { transform: scale(1); }
+  0%, 53% { transform: scale(1.13); filter: blur(var(--photo-blur)); }
+  100% { transform: scale(1); filter: none; }
 }
