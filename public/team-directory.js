@@ -33,7 +33,8 @@
       image.dataset.person = row.id;
       image.alt = '';
       image.loading = 'eager';
-      image.sizes = '(max-width: 1000px) 36vw, 440px';
+      // Romeo's established portrait crop magnifies the image by 1.43.
+      image.sizes = row.id === 'romeo-ye' ? '(max-width: 1000px) 52vw, 630px' : '(max-width: 1000px) 36vw, 440px';
       stage.append(image);
     }
     // Keep the last decoded portrait visible during a fast pass over the list.

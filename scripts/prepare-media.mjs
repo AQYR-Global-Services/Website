@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
+import { prepareTeamPortraits } from "./prepare-unified-portraits.mjs";
 
 // Use the image processor bundled with Next; retain all original brand/photo assets.
 const require = createRequire(import.meta.url);
@@ -22,7 +23,7 @@ if (process.argv.includes("--cover-only")) {
 }
 let originalBytes = 0, optimisedBytes = 0;
 for (const file of await readdir(resolve(root, "public/team"))) {
-  if (!file.endsWith(".jpg")) continue;
+  if (!file.endsWith(".jpg") || file === "leon-gao.jpg") continue;
   const source = await readFile(resolve(root, "public/team", file));
   originalBytes += source.length;
   for (const width of [240, 480]) {
@@ -31,7 +32,8 @@ for (const file of await readdir(resolve(root, "public/team"))) {
     if (width === 480) optimisedBytes += result.size;
   }
 }
-console.log(`Prepared logo share cover and responsive portraits. Portrait bytes: ${originalBytes} -> ${optimisedBytes}.`);
+console.log(`Prepared logo share cover and legacy JPG variants. Portrait bytes: ${originalBytes} -> ${optimisedBytes}.`);
+await prepareTeamPortraits();
 
 const scenes = JSON.parse(await readFile(resolve(root, "assets/photography.json"), "utf8"));
 let sceneBytes = 0;

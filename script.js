@@ -12,7 +12,7 @@
   const home = document.querySelector('main.page-home');
   if (document.querySelector('.people-roster')) {
     const directoryScript = document.createElement('script');
-    directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=1' : '/team-directory.js?v=1';
+    directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=2' : '/team-directory.js?v=2';
     document.head.append(directoryScript);
   }
   if (document.querySelector('.profile-disclosures')) {
