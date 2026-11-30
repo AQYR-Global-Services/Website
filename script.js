@@ -12,7 +12,7 @@
   const home = document.querySelector('main.page-home');
   if (document.querySelector('.people-roster')) {
     const directoryScript = document.createElement('script');
-    directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=2' : '/team-directory.js?v=2';
+    directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=3' : '/team-directory.js?v=3';
     document.head.append(directoryScript);
   }
   if (document.querySelector('.profile-disclosures')) {
@@ -20,13 +20,13 @@
       const target = document.getElementById(location.hash.slice(1));
       if (target?.matches('.profile-disclosures details')) target.open = true;
     };
-    openLinkedDisclosure();
+    if (!root.hasAttribute('data-language-return')) openLinkedDisclosure();
     window.addEventListener('hashchange', openLinkedDisclosure);
   }
   const pageTiming = performance.getEntriesByType('navigation')[0];
   const replayEntrance = window.location.hostname === '127.0.0.1' &&
     new URLSearchParams(window.location.search).get('preview') === 'entrance';
-  if (home && !motionPreference.matches && !window.location.hash && pageTiming?.type !== 'back_forward' &&
+  if (home && !motionPreference.matches && !window.location.hash && !root.hasAttribute('data-language-return') && pageTiming?.type !== 'back_forward' &&
       (replayEntrance || !document.referrer.startsWith(window.location.origin + '/')) &&
       (replayEntrance || performance.now() - (pageTiming?.domInteractive || 0) < 700) && window.scrollY < 40) {
     try {
@@ -669,7 +669,7 @@
   // Stored language and font loading can change the height above a shared section.
   const initialCaseHash = location.hash;
   const initialCaseTarget = document.getElementById(initialCaseHash.slice(1));
-  if (initialCaseTarget?.matches('.case-detailed, .page-labour-agreements section[id], #labour-agreements')) {
+  if (!root.hasAttribute('data-language-return') && initialCaseTarget?.matches('.case-detailed, .page-labour-agreements section[id], #labour-agreements')) {
     let userInteracted = false;
     const markInteraction = () => { userInteracted = true; };
     const events = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
@@ -681,17 +681,7 @@
       }
     }));
   }
-  if (languageButton?.tagName === 'A') {
-    const counterpart = new URL(languageButton.href);
-    const updateLanguageLink = () => {
-      counterpart.search = location.search;
-      counterpart.hash = location.hash;
-      languageButton.href = counterpart.href;
-    };
-    updateLanguageLink();
-    languageButton.addEventListener('click', updateLanguageLink);
-    window.addEventListener('hashchange', updateLanguageLink);
-  } else {
+  if (languageButton?.tagName !== 'A') {
     languageButton?.addEventListener('click', () => setLanguage(root.dataset.lang === 'en' ? 'zh' : 'en'));
   }
   menuButton?.addEventListener('click', () => {

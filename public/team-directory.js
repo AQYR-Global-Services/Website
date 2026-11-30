@@ -82,8 +82,15 @@
       selected = null;
     }
   }
-  refreshPreview();
-  showLinkedPerson();
+  const languageSelection = JSON.parse(roster.dataset.languageSelection || 'null');
+  if (languageSelection) {
+    const member = rows.find(row => row.id === languageSelection.member);
+    if (member) setOpen(member, true);
+    preview(rows.find(row => row.id === languageSelection.portrait) || member || rows[0]);
+  } else {
+    refreshPreview();
+    showLinkedPerson();
+  }
   desktop.addEventListener('change', refreshPreview);
   window.addEventListener('hashchange', showLinkedPerson);
 
@@ -128,5 +135,9 @@
     directorGrid.toggleAttribute('data-compact', compact.matches);
   }
   arrangeDirectors();
+  if (compact.matches && languageSelection?.director) {
+    directors.find(card => card.id === languageSelection.director)?.querySelector('.team-name-button')?.click();
+  }
+  document.dispatchEvent(new Event('aqyr:team-ready'));
   compact.addEventListener('change', arrangeDirectors);
 })();

@@ -15,6 +15,7 @@ import { siteStructuredData } from "@/lib/structured-data";
 const interactionVersion = createHash("sha256")
   .update(readFileSync(resolve(process.cwd(), "public/script.js")))
   .digest("hex").slice(0, 12);
+const languagePositionScript = readFileSync(resolve(process.cwd(), "lib/language-position.js"), "utf8");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -45,6 +46,7 @@ export function SiteDocument({
     <html lang={language === "zh" ? "zh-Hans" : "en"} data-lang={language} data-route-language={language} data-enquiry-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} suppressHydrationWarning>
       <body>
         {children}
+        <script dangerouslySetInnerHTML={{ __html: languagePositionScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c"),
         }} />
