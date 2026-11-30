@@ -1,4 +1,31 @@
 .brand-wordmark { display: inline-grid; position: relative; }
+
+/* The shared scroll handler sets is-compact at the existing sticky-header threshold. */
+.top, .top.is-compact {
+  transition: background-color 200ms ease, box-shadow 200ms ease,
+              -webkit-backdrop-filter 200ms ease, backdrop-filter 200ms ease;
+}
+.top.is-compact {
+  background-color: rgb(255 255 255 / 84%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 14px rgb(20 55 41 / 10%);
+}
+@media (min-width: 1101px) {
+  .nav-group > .nav-trigger { padding-block: 8px; }
+  .nav-group > .nav-panel { top: 100%; }
+  .nav-group > .nav-panel::before { content: none; }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  .nav-group[open] > .nav-panel { animation: nav-panel-enter 200ms ease-out; }
+  @keyframes nav-panel-enter {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .top, .top.is-compact { transition: none; }
+}
 .case-hover-preview[hidden] { display: none; }
 .case-document-dialog { transform-origin: top left; }
 @media (max-width: 600px) {

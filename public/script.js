@@ -409,8 +409,8 @@
 
   function closeNavGroups(except = null, returnFocus = false) {
     navGroups.forEach(group => {
-      clearTimeout(navCloseTimers.get(group));
       if (group === except) return;
+      clearTimeout(navCloseTimers.get(group));
       clearTimeout(navHoverTimers.get(group));
       const wasOpen = group.open;
       group.open = false;
@@ -426,16 +426,17 @@
     group.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || !navHover.matches) return;
       clearTimeout(navCloseTimers.get(group));
-      closeNavGroups(group);
+      if (group.open) return;
       clearTimeout(navHoverTimers.get(group));
-      navHoverTimers.set(group, setTimeout(() => { group.open = true; }, 150));
+      navHoverTimers.set(group, setTimeout(() => { group.open = true; }, 120));
     });
     group.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'mouse' || !navHover.matches) return;
       clearTimeout(navHoverTimers.get(group));
+      if (!group.open) return;
       navCloseTimers.set(group, setTimeout(() => {
-        if (!group.contains(document.activeElement)) group.open = false;
-      }, 150));
+        if (!group.querySelector(':focus-visible')) group.open = false;
+      }, 300));
     });
     group.addEventListener('focusout', event => {
       // Focus briefly passes through the body between summary and child links.
@@ -705,20 +706,21 @@
     // Native links navigate normally; the new document starts with every menu closed.
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && navGroups.some(group => group.open)) {
-      event.preventDefault();
+    if (event.key === 'Escape') {
+      const hadOpenGroup = navGroups.some(group => group.open);
       closeNavGroups(null, true);
-      return;
+      if (hadOpenGroup) {
+        event.preventDefault();
+        return;
+      }
+      if (navigation?.classList.contains('open')) closeMenu(true);
     }
-    if (event.key === 'Escape' && navigation?.classList.contains('open')) closeMenu(true);
   });
   document.addEventListener('click', event => {
     if (!event.target.closest('.top')) closeNavGroups();
     if (navigation?.classList.contains('open') && !event.target.closest('.top')) closeMenu();
   });
-  window.matchMedia('(min-width: 1101px)').addEventListener('change', event => {
-    if (event.matches) closeMenu();
-  });
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', () => closeMenu());
 
   if (form) {
     const sendButton = form.querySelector('#enquiry-send');
