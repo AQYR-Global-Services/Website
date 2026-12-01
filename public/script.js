@@ -10,7 +10,7 @@
   const form = document.querySelector('#enquiry-form');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const home = document.querySelector('main.page-home');
-  if (document.querySelector('.people-roster')) {
+  if (document.querySelector('.people-roster:not([data-ready])')) {
     const directoryScript = document.createElement('script');
     directoryScript.src = location.pathname.endsWith('.html') ? './public/team-directory.js?v=3' : '/team-directory.js?v=3';
     document.head.append(directoryScript);
@@ -1041,7 +1041,7 @@
         if (entry.isIntersecting) showModule(entry.target);
       });
     }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
-    const atPageStart = window.scrollY === 0 && !location.hash && pageTiming?.type !== 'back_forward';
+    const atPageStart = window.scrollY === 0 && !location.hash && pageTiming?.type !== 'back_forward' && !root.hasAttribute('data-language-return');
     // Animate only the filter, so a photo can keep its parallax and a heading its card entrance.
     const compactScreen = window.matchMedia('(max-width: 600px)');
     const focusAnimations = new Set();

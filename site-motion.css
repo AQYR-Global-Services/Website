@@ -116,6 +116,23 @@
     to { transform: none; filter: none; }
   }
 
+  /* When translating the current page, dissolve the old snapshot over the aligned new one. */
+  html[data-language-return]::view-transition-group(root),
+  html[data-language-return]::view-transition-new(root) { animation: none; }
+  html[data-language-return]::view-transition-old(root) {
+    animation: language-dissolve 240ms cubic-bezier(.4,0,.2,1) both;
+  }
+  @keyframes language-dissolve {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  html[data-language-fade] main { animation: language-read-in 180ms ease-out; }
+  @keyframes language-read-in {
+    from { opacity: .86; }
+    to { opacity: 1; }
+  }
+
   @media (hover: hover) and (pointer: fine) {
     :is(.nav .nav-cta, .hero .actions > a.button:first-child, .cta-inner > a.button) {
       transition: background .2s, box-shadow .2s, scale .15s,

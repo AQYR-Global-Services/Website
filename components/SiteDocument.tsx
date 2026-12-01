@@ -15,7 +15,19 @@ import { siteStructuredData } from "@/lib/structured-data";
 const interactionVersion = createHash("sha256")
   .update(readFileSync(resolve(process.cwd(), "public/script.js")))
   .digest("hex").slice(0, 12);
-const languagePositionScript = readFileSync(resolve(process.cwd(), "lib/language-position.js"), "utf8");
+
+// On a locale handoff, let the parser restore the reading layout before the first frame.
+const waitForLanguageLayout = `try {
+  const saved = JSON.parse(sessionStorage.getItem('aqyr-language-reading-position'));
+  if (saved?.target === location.pathname && performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+      && Date.now() - saved.at < 60000) {
+    const link = document.createElement('link');
+    link.rel = 'expect';
+    link.href = '#language-layout-ready';
+    link.setAttribute('blocking', 'render');
+    document.head.append(link);
+  }
+} catch {}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -44,10 +56,10 @@ export function SiteDocument({
 }>) {
   return (
     <html lang={language === "zh" ? "zh-Hans" : "en"} data-lang={language} data-route-language={language} data-enquiry-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: waitForLanguageLayout }} /></head>
       <body>
         {children}
-        <script dangerouslySetInnerHTML={{ __html: languagePositionScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{
+        <script id="language-layout-ready" type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c"),
         }} />
         <Script src={`/script.js?v=${interactionVersion}`} strategy="afterInteractive" />
