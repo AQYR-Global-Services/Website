@@ -159,6 +159,26 @@ export async function initOfficeMap(host) {
   });
   // Half-width in Web Mercator metres for each map frame.
   const widths = [2200000, 420000, 75000, 14500, 2800, 560];
+  const headquarters = {
+    latitude: -37.816898,
+    longitude: 145.1173562,
+    placeId: "ChIJZY0ceTlB1moR7CrPAcZDQ_8",
+  };
+  // EPSG:3857 bounds of the shipped 700 × 791 street-level Esri image.
+  const streetBounds = {
+    west: 16153841.752413, east: 16154961.752413,
+    south: -4554195.324416, north: -4552929.724416,
+  };
+  const radians = Math.PI / 180;
+  const xMetres = 6378137 * headquarters.longitude * radians;
+  const yMetres = 6378137 * Math.asinh(Math.tan(headquarters.latitude * radians));
+  const marker = el("loc");
+  marker.style.left = (100 * (xMetres - streetBounds.west) / (streetBounds.east - streetBounds.west)) + "%";
+  marker.style.top = (100 * (streetBounds.north - yMetres) / (streetBounds.north - streetBounds.south)) + "%";
+
+  const overviewX = (headquarters.longitude - 83) * 5.1;
+  const overviewY = (55 - headquarters.latitude) * 5.25;
+  root.querySelector('.pin[data-id="0"]').setAttribute("transform", `translate(${overviewX} ${overviewY})`);
   const images = widths.map((_, i) => {
     const img = new Image();
     return img;
@@ -171,6 +191,11 @@ export async function initOfficeMap(host) {
     epoch = 0,
     progress = 0;
   const nav = el("directions");
+  const directions = new URL("https://www.google.com/maps/dir/");
+  directions.searchParams.set("api", "1");
+  directions.searchParams.set("destination", "AQYR Global Services, " + data[0].addr[0]);
+  directions.searchParams.set("destination_place_id", headquarters.placeId);
+  nav.href = directions.href;
   const smooth = (t) => t * t * (3 - 2 * t),
     clamp = (t) => Math.min(1, Math.max(0, t));
   function captions() {
@@ -213,8 +238,8 @@ export async function initOfficeMap(host) {
     const intro = clamp(t / 0.26),
       a = smooth(intro),
       zoom = Math.exp(a * Math.log(3.0));
-    const ox = (w * (145.11746 - 83) * 5.1) / 500,
-      oy = (h * (55 + 37.81669) * 5.25) / 565;
+    const ox = (w * overviewX) / 500,
+      oy = (h * overviewY) / 565;
     svg.style.transform =
       "translate(" +
       ((1 - a) * ox + a * w * 0.5 - zoom * ox) +

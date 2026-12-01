@@ -352,8 +352,6 @@
 }
 .loc {
   position: absolute;
-  left: 50%;
-  top: 50%;
   transform: translate(-50%, -100%);
   display: grid;
   justify-items: center;
