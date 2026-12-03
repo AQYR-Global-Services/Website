@@ -1003,6 +1003,39 @@ body:has(.top.is-compact) .sponsorship-guide>.page-jump,body:has(.top.is-compact
 .enquiry-verification{margin:18px 0;min-width:0;max-width:100%}
 
 .enquiry-status:empty{display:none}
+.enquiry-actions .enquiry-submit[hidden], .enquiry-confirmation[hidden] { display: none; }
+.enquiry-confirmation {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(16px, 2vw, 24px);
+  background: #eaf6ee;
+  border: 1px solid #acd3bb;
+  border-radius: 16px;
+  color: #194936;
+  scroll-margin-block: 96px 20px;
+}
+.enquiry-confirmation:focus-visible { outline: 2px solid #24734e; outline-offset: 3px; }
+.enquiry-confirmation-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: white;
+  background: #236349;
+}
+.enquiry-confirmation-icon svg { width: 20px; height: 20px; }
+.enquiry-confirmation-icon path { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.enquiry-confirmation strong { display: block; font-size: 20px; line-height: 1.4; }
+.enquiry-confirmation p { margin: 4px 0 0; color: #345c49; font-size: 15px; line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .enquiry-confirmation { animation: enquiry-confirm-in 220ms ease-out both; }
+  .enquiry-confirmation-icon path { stroke-dasharray: 1; animation: enquiry-confirm-tick 240ms 60ms ease-out both; }
+}
+@keyframes enquiry-confirm-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes enquiry-confirm-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .pc-score-delta { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .pc-score-delta {

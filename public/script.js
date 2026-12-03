@@ -714,6 +714,7 @@
 
   if (form) {
     const sendButton = form.querySelector('#enquiry-send');
+    const confirmation = form.querySelector('#enquiry-confirmation');
     let sending = false;
     let lastSentPayload = '';
     let verificationToken = '', verificationWidget;
@@ -829,15 +830,22 @@
       status.textContent = root.dataset.lang === 'zh' ? zh : en;
       fallbackContact.hidden = !fallback;
     };
-    const clearStatus = () => {
+    const clearStatus = event => {
+      if (event?.target?.name === 'cf-turnstile-response') return;
       formRevision += 1;
       setEnquiryStatus('', '');
+      if (!confirmation.hidden) {
+        confirmation.hidden = true;
+        sendButton.hidden = false;
+        verificationBox.hidden = false;
+        if (verificationWidget !== undefined) window.turnstile.reset(verificationWidget);
+      }
     };
     form.addEventListener('input',clearStatus);
     form.addEventListener('change',clearStatus);
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (sending) return;
+      if (sending || !confirmation.hidden) return;
       clearStatus();
       const revision = formRevision;
       if (!form.reportValidity()) return;
@@ -901,8 +909,10 @@
         // Only a confirmed API success can count. Tracking never changes the
         // submission result and receives no form values or calculator details.
         try { analyticsClient?.trackEnquirySuccess(result.receipt); } catch { /* Tracking must not affect delivery. */ }
-        setEnquiryStatus('Your enquiry has been submitted. Our team will reply using the contact details you provided.',
-          '咨询已提交。团队将通过您填写的联系方式回复。');
+        setEnquiryStatus('', '');
+        sendButton.hidden = true;
+        verificationBox.hidden = true;
+        confirmation.hidden = false;
       } catch {
         setEnquiryStatus('We could not confirm submission. Your entries are still here. Retry or email our team using the address below.',
           '暂时无法确认提交结果，填写内容仍保留在页面中。可重试或通过下方邮箱联系团队。', true);
@@ -912,7 +922,21 @@
         sending = false;
         verificationToken = '';
         sendButton.disabled = true;
-        if (verificationWidget !== undefined) window.turnstile?.reset(verificationWidget);
+        if (confirmation.hidden) {
+          if (verificationWidget !== undefined) window.turnstile?.reset(verificationWidget);
+        } else {
+          confirmation.focus({ preventScroll: true });
+          requestAnimationFrame(() => {
+            if (confirmation.hidden) return;
+            const bounds = confirmation.getBoundingClientRect();
+            const viewport = window.visualViewport;
+            const top = viewport?.offsetTop ?? 0;
+            const headerBottom = document.querySelector('.top').getBoundingClientRect().bottom;
+            if (bounds.top < Math.max(top, headerBottom) || bounds.bottom > top + (viewport?.height ?? window.innerHeight)) {
+              confirmation.scrollIntoView({ block: 'nearest', behavior: motionPreference.matches ? 'instant' : 'smooth' });
+            }
+          });
+        }
       }
     });
     if (sendButton) sendButton.disabled = true;
@@ -922,10 +946,15 @@
         verificationWidget = window.turnstile.render(verificationBox, {
           sitekey: root.dataset.enquirySitekey, action: 'website_enquiry', size: 'flexible',
           language: root.dataset.lang === 'zh' ? 'zh-CN' : 'en',
-          callback: token => { verificationToken = token; if (!sending) sendButton.disabled = false; },
+          callback: token => {
+            if (!confirmation.hidden) return;
+            verificationToken = token;
+            if (!sending) sendButton.disabled = false;
+          },
           'expired-callback': () => { verificationToken = ''; sendButton.disabled = true; },
           'error-callback': () => {
             verificationToken = ''; sendButton.disabled = true;
+            if (!confirmation.hidden) return true;
             setEnquiryStatus('The security check could not load. Please try again or email our team.', '安全验证暂时无法加载，请重试或直接发邮件联系团队。', true);
             return true;
           },

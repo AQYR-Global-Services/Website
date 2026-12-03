@@ -13,14 +13,19 @@ const examplePostcodes={vic:'3220',nsw:'2300',qld:'4217',wa:'6000',sa:'5000',tas
 // Exercise the actual contact handler without opening an email app or sending a message.
 const script = await readFile(new URL('../public/script.js',import.meta.url),'utf8');
 const html = await readFile(new URL('../content/contact.html',import.meta.url),'utf8');
-const handler = script.slice(script.indexOf('  if (form) {'),script.indexOf('  // Do not re-hide'))
+const handler = script.match(/^  if \(form\) \{[\s\S]*?^  \}\r?$/m)[0]
   .replace(/import\(location\.pathname\.endsWith\('\.html'\) \? '\.\/public\/points-enquiry\.mjs\?v=[^']+' : '\/points-enquiry\.mjs\?v=[^']+'\)/,'Promise.resolve(pointsEnquiry)');
 async function setup(hash='',lang='en',options={}) {
   const nodes = new Map();
   const node = key => {
-    if (!nodes.has(key)) nodes.set(key,{value:'',checked:false,disabled:false,hidden:false,textContent:'',dataset:{},events:{},focus(){this.focused=true;},select(){this.selected=true;},addEventListener(event,fn){this.events[event]=fn;}});
+    if (!nodes.has(key)) nodes.set(key,{value:'',checked:false,disabled:false,hidden:false,textContent:'',dataset:{},events:{},focus(){this.focused=true;},select(){this.selected=true;},addEventListener(event,fn){
+      this.events[event]=e=>{fn(e);form.events[event]?.(e);};
+    }});
     return nodes.get(key);
   };
+  const confirmation = node('#enquiry-confirmation');
+  confirmation.hidden = true;
+  confirmation.getBoundingClientRect = () => ({top:200,bottom:300});
   for (const match of html.matchAll(/<select\b[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
     const field = node('[name="'+match[1]+'"]');
     field.options = [...match[2].matchAll(/<option value="([^"]*)" data-en="([^"]*)" data-zh="([^"]*)"/g)].map(([,value,en,zh])=>({value,dataset:{en,zh}}));
@@ -44,7 +49,7 @@ async function setup(hash='',lang='en',options={}) {
   const context = {form,root:{dataset:{lang,routeLanguage:lang,enquirySitekey:'unit-site'}},location,window:{location,turnstile},navigator:{clipboard},URLSearchParams,FormData,pointsEnquiry,Promise,fetch,AbortSignal,Object,JSON,MutationObserver:class{observe(){}},
     analyticsClient:{trackEnquirySuccess(receipt){if(options.trackingThrows)throw Error('blocked analytics');tracked.push(receipt);}},
     history:{state:null,replaceState(_state,_title,url){location.hash=new URL(url,'https://example.test').hash;}},
-    document:{querySelector(){return {scrollIntoView(){}};}},requestAnimationFrame(fn){fn();}};
+    document:{querySelector(){return {scrollIntoView(){},getBoundingClientRect(){return {bottom:80};}};}},requestAnimationFrame(fn){fn();}};
   vm.runInNewContext(handler,context);
   await new Promise(resolve=>setImmediate(resolve));
   for(const [name,value] of Object.entries({name:'Test visitor',email:'test@example.test',message:'Please review my estimate.'})) node('[name="'+name+'"]').value=value;
@@ -58,14 +63,20 @@ for(const language of ['en','zh']){
   assert.equal(direct.submissions[0].language,language);
   assert.equal(direct.submissions[0].email,'test@example.test');
   assert(!('to' in direct.submissions[0]));
-  assert.match(direct.node('#enquiry-status').textContent,language==='zh'?/咨询已提交/:/has been submitted/);
+  assert(!direct.node('#enquiry-confirmation').hidden);
+  assert(direct.node('#enquiry-confirmation').focused);
+  assert(direct.node('#enquiry-send').hidden);
   await direct.submit('send');assert.equal(direct.submissions.length,1,'Repeated clicks after acceptance do not submit again');
   assert.equal(direct.tracked.length,1,'Repeated clicks do not trigger conversion again');
-  direct.node('[name="message"]').value='New enquiry';direct.form.events.input();await direct.submit('send');
+  direct.node('[name="message"]').value='New enquiry';direct.form.events.input();
+  assert(direct.node('#enquiry-confirmation').hidden);
+  assert(!direct.node('#enquiry-send').hidden);
+  await direct.submit('send');
   assert.equal(direct.submissions.length,2);
   const failed=await setup('',language,{sendResponse:{ok:false,status:503,json:async()=>({code:'unavailable'})}});
   await failed.submit('send');
   assert.equal(failed.tracked.length,0,'Failed requests never count as conversions');
+  assert(failed.node('#enquiry-confirmation').hidden);
   assert.equal(failed.node('[name="message"]').value,'Please review my estimate.');
   assert(!failed.node('#enquiry-send').disabled);
   assert(!failed.node('#enquiry-fallback').hidden);
@@ -80,7 +91,7 @@ for(const language of ['en','zh']){
 }
 const analyticsFailure=await setup('','en',{trackingThrows:true});
 await analyticsFailure.submit();
-assert.match(analyticsFailure.node('#enquiry-status').textContent,/has been submitted/,'Analytics failures cannot turn accepted enquiries into errors');
+assert(!analyticsFailure.node('#enquiry-confirmation').hidden,'Analytics failures cannot turn accepted enquiries into errors');
 const formTree=parse(html);
 const submitButtons=[];
 function findSubmitButtons(n){
@@ -122,6 +133,7 @@ for(const lang of ['en','zh']) {
   assert.match(body,lang==='zh'?/客户自评/:/self-assessed/);
   assert.doesNotMatch(body,/salary|occupationQuery|listening/);
   chosen.node('[name="estimatedScore"]').value='650';
+  chosen.form.events.input();
   assert.match(await chosen.submit(),/VIC-190 · 650/);
   chosen.node('[name="includeEstimate"]').checked=false;
   chosen.node('[name="includeEstimate"]').events.change();
