@@ -475,36 +475,48 @@
     const control = document.createElement('button');
     control.type = 'button';
     control.className = 'history-turn';
-    control.dataset.ariaLabelEn = 'Rotate the logo. Click to spin or drag horizontally.';
-    control.dataset.ariaLabelZh = '旋转品牌标志。点击转动，或左右拖动调整角度。';
+    control.dataset.ariaLabelEn = 'Rotate the logo. Drag in any direction or use the arrow keys. Click to spin. Press Home to face forward.';
+    control.dataset.ariaLabelZh = '旋转品牌标志。可向任意方向拖动，也可用方向键旋转。点击转一圈，按 Home 键回到正面。';
     control.setAttribute('aria-label', root.lang.startsWith('zh') ? control.dataset.ariaLabelZh : control.dataset.ariaLabelEn);
     panel.append(control);
 
-    let angle = 0;
+    let orientation = new DOMMatrix();
+    let spinFrame = 0;
     let drag = null;
     let suppressClick = false;
-    function turnTo(degrees) {
-      angle = degrees;
-      panel.style.setProperty('--brand-spin', degrees.toFixed(2) + 'deg');
+    function display(matrix) {
+      orientation = matrix;
+      panel.style.setProperty('--brand-orientation', matrix.toString());
+    }
+    function stopSpin() {
+      cancelAnimationFrame(spinFrame);
+      spinFrame = 0;
+    }
+    function rotate(yaw, pitch) {
+      // Apply each drag about the screen axes, including after the face is upside down.
+      const rotation = new DOMMatrix().rotateAxisAngle(pitch, yaw, 0, Math.hypot(yaw, pitch));
+      display(rotation.multiply(orientation));
     }
     control.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
+      stopSpin();
       suppressClick = false;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        width: control.clientWidth, height: control.clientHeight, moved: false };
       control.setPointerCapture(event.pointerId);
     });
     control.addEventListener('pointermove', event => {
       if (drag?.id !== event.pointerId) return;
       const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
       if (!drag.moved) {
-        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
-        // Pick up a running spin at its visible angle.
-        const matrix = new DOMMatrixReadOnly(getComputedStyle(panel.querySelector('.history-rotor')).transform);
-        drag.angle = Math.atan2(-matrix.m13, matrix.m11) * 180 / Math.PI;
+        if (Math.hypot(dx, dy) < 5) return;
         drag.moved = true;
         panel.toggleAttribute('data-dragging', true);
       }
-      turnTo(drag.angle + dx * 180 / control.clientWidth);
+      if (dx || dy) rotate(dx * 360 / drag.width, -dy * 360 / drag.height);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
     });
     function finishDrag(event) {
       if (drag?.id !== event.pointerId) return;
@@ -517,7 +529,29 @@
     control.addEventListener('lostpointercapture', finishDrag);
     control.addEventListener('click', event => {
       if (event.detail && suppressClick) { suppressClick = false; return; }
-      turnTo(motionPreference.matches ? (angle === 15 ? 0 : 15) : (Math.round(angle / 360) + 1) * 360);
+      stopSpin();
+      if (motionPreference.matches) { rotate(15, 0); return; }
+      const start = performance.now(), initial = orientation;
+      function spin(now) {
+        const t = Math.min(1, (now - start) / 950);
+        const eased = t * t * (3 - 2 * t);
+        if (t === 1 || motionPreference.matches) {
+          display(initial);
+          spinFrame = 0;
+          return;
+        }
+        display(new DOMMatrix().rotateAxisAngle(0, 1, 0, 360 * eased).multiply(initial));
+        spinFrame = requestAnimationFrame(spin);
+      }
+      spinFrame = requestAnimationFrame(spin);
+    });
+    control.addEventListener('keydown', event => {
+      if (event.key !== 'Home' && !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      stopSpin();
+      if (event.key === 'Home') display(new DOMMatrix());
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') rotate(event.key === 'ArrowLeft' ? -15 : 15, 0);
+      else rotate(0, event.key === 'ArrowUp' ? 15 : -15);
     });
   }
   if (currentBrandChapter) {
@@ -537,7 +571,7 @@
     }
     const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
     panel.addEventListener('pointermove', event => {
-      if (motionPreference.matches || !finePointer.matches || event.pointerType === 'touch') return;
+      if (motionPreference.matches || !finePointer.matches || event.pointerType === 'touch' || event.buttons) return;
       const bounds = panel.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width - .5;
       const y = (event.clientY - bounds.top) / bounds.height - .5;

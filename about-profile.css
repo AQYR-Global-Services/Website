@@ -50,19 +50,19 @@
 .history-panel { position: sticky; top: clamp(104px, 19vh, 180px); align-self: start; display: grid; height: clamp(200px, 46vh, 460px); margin-block: 28px; }
 .history-panel .history-brand { grid-area: 1 / 1; opacity: 0; }
 .history-panel { --logo-width: min(72%, 360px); }
-.history-rotor { width: var(--logo-width); transform-style: preserve-3d; transform: rotateY(var(--brand-spin, 0deg)); }
+.history-rotor { width: var(--logo-width); transform-style: preserve-3d; transform: var(--brand-orientation, none); }
 .history-panel .history-lockup { width: 100%; }
 .history-turn {
   grid-area: 1 / 1; place-self: center; position: relative; z-index: 1;
   width: var(--logo-width); aspect-ratio: 2 / 1; min-height: 44px;
   padding: 0; border: 0; border-radius: 10px; background: transparent;
-  touch-action: pan-y pinch-zoom; user-select: none; cursor: grab;
+  touch-action: pinch-zoom; user-select: none; cursor: grab;
 }
 .history-turn::after {
-  content: "↻" / ""; position: absolute; right: -6px; bottom: -6px;
-  display: grid; place-items: center; width: 24px; height: 24px;
-  font: 18px/1 sans-serif; color: #426854; border: 1px solid #adbeac;
-  background: var(--history-paper); border-radius: 50%; opacity: 0;
+  content: "360° ↻" / ""; position: absolute; right: -6px; bottom: -8px;
+  display: grid; place-items: center; height: 22px; padding-inline: 7px;
+  font: 12px/1 sans-serif; color: #426854; border: 1px solid #adbeac;
+  background: var(--history-paper); border-radius: 20px; opacity: 0;
 }
 .history-turn:hover::after, .history-turn:focus-visible::after { opacity: 1; }
 .history-turn:focus-visible { outline: 2px solid #39825a; outline-offset: 6px; }
@@ -71,7 +71,6 @@
 .profile-history-inner[data-brand="hiremii"] .history-panel [data-brand="hiremii"],
 .profile-history-inner[data-brand="aqyr"] .history-panel [data-brand="aqyr"] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .history-panel:not([data-dragging]) .history-rotor { transition: transform 950ms cubic-bezier(.37,.02,.17,1); }
   /* Both faces share a feathered edge tied to the reader's scroll position. */
   .profile-history-inner[data-blending] .history-panel .history-brand { opacity: 1; }
   .profile-history-inner[data-blending] [data-brand="hiremii"] .history-lockup {
