@@ -36,6 +36,8 @@
 .profile-chapter + .profile-chapter { border-top: 1px solid #c8d3c4; }
 .chapter-date { color: #476758; font-size: 15px; font-weight: 650; }
 .chapter-copy h3 { margin: 15px 0; font-size: clamp(32px, 3.8vw, 62px); line-height: 1.05; color: #183f31; letter-spacing: -.045em; }
+.profile-chapter[data-brand="hiremii"] .chapter-copy { container-type: inline-size; }
+.profile-chapter[data-brand="hiremii"] h3 { font-size: min(clamp(32px, 3.8vw, 62px), 9.4cqi); }
 .history-brand { display: grid; place-items: center; perspective: 850px; --brand-edge: #236044; }
 .history-brand[data-brand="hiremii"] { --brand-edge: #26273d; }
 .profile-chapter > .history-brand { margin-top: 20px; padding: 32px; }
