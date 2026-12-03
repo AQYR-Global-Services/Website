@@ -75,14 +75,14 @@ for (const route of routes) {
   assert.equal(belle.worksFor["@id"], organization["@id"]);
   assert(belle.sameAs.some((url) => url.includes("810913f1-166e-f111-ab0d-00224892f740")));
   const offices = organization.location.map((ref) => graph.find((entry) => entry["@id"] === ref["@id"]));
-  assert.equal(offices.length, 3);
-  assert.deepEqual(offices.map((office) => office?.address.addressCountry), ["AU", "AU", "CN"]);
+  assert.equal(offices.length, 2);
+  assert.deepEqual(offices.map((office) => office?.address.addressCountry), ["AU", "AU"]);
   assert.equal(organization.address.postalCode, "3128");
   assert.equal(organization.address.streetAddress, "Office 121, Level 1 / 847 Whitehorse Road");
   assert.equal(offices[1].address.streetAddress, "Level 1 / 251 St Georges Terrace");
   assert.equal(offices[1].address.postalCode, "6000");
   assert.equal(offices[1].telephone, "+61 8 6263 7731");
-  assert.equal(offices.find((office) => office.name.endsWith("Shanghai office"))?.telephone, undefined);
+  assert.deepEqual(offices.map(office => new URL(office.url).hash), ["#melbourne-office", "#perth-office"]);
   assert.doesNotMatch(html, /137\s*6139\s*5387/);
   assert.deepEqual(offices[0].address, organization.address);
   assert.equal(html.match(/property="og:title" content="([^"]+)"/)?.[1], title, "Share title follows the browser title");
@@ -289,7 +289,7 @@ for (const route of routes) {
     assert.doesNotMatch(teamContent, /class="team-registration"|2619517/);
     assert.match(source, /data-en="Accounts &amp; Admin Officer" data-zh="账务与行政专员"/);
     assert.doesNotMatch(source, /Clients &amp; Coordination Manager|Accounts &amp; Finance/);
-    assert.match(source, /As a registered migration agent/);
+    assert.match(source.match(/<article[^>]*id="leon-gao"[^>]*>[\s\S]*?<\/article>/)?.[0] ?? "", /a registered migration agent/i);
     assert.equal((source.match(/class="bio"/g) || []).length, 14);
     const teamNames = [...source.matchAll(/<article class="person[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(([, name]) => name);
     assert.deepEqual(teamNames, ["Leon Gao", "Andrew Hornby", "Chris Flint", "Gareth Bibby", "Romeo Ye", "Ferris Jin", "Flora Zhang", "Belle Zhang", "Dave Yang", "Sam Cui", "Quinten Li", "Yuyan Zhu", "Catherian Zhang", "Barry Zhang"]);

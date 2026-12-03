@@ -69,19 +69,6 @@ const offices = [
     },
     telephone: "+61 8 6263 7731",
   },
-  {
-    "@type": "Place",
-    "@id": `${siteUrl}/#shanghai-office`,
-    name: `${brandName} — Shanghai office`,
-    url: `${siteUrl}/contact#shanghai-office`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Room 807A, Building B, Zhongshan SOHO, No. 1065 Zhongshan West Road",
-      addressLocality: "Changning District",
-      addressRegion: "Shanghai",
-      addressCountry: "CN",
-    },
-  },
 ];
 
 export const siteStructuredData = {

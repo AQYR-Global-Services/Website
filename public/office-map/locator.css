@@ -256,7 +256,7 @@
   overflow: hidden;
   background: linear-gradient(155deg, #123c33, #204e3c);
 }
-.pacific {
+.overview {
   display: block;
   width: 100%;
   height: auto;
@@ -317,7 +317,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.pacific {
+.overview {
   transform-origin: 0 0;
 }
 .map-back,

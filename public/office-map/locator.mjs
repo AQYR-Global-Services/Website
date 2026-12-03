@@ -9,7 +9,7 @@ export async function initOfficeMap(host) {
   const base = new URL(".", import.meta.url);
   root
     .querySelector("image")
-    .setAttribute("href", new URL("asia-pacific.svg", base).href);
+    .setAttribute("href", new URL("australia.svg", base).href);
   root.querySelector("#photo").src = new URL(
     "../scenes/melbourne-life-640.webp",
     base,
@@ -23,10 +23,20 @@ export async function initOfficeMap(host) {
     root.prepend(style);
   });
 
+  const headquarters = {
+    latitude: -37.816898,
+    longitude: 145.1173562,
+    placeId: "ChIJZY0ceTlB1moR7CrPAcZDQ_8",
+  };
+  // The Australia overview starts at 108°E, 6°S, with these SVG units per degree.
+  function overviewPoint({ longitude, latitude }) {
+    return { x: (longitude - 108) * 10.2, y: (-6 - latitude) * 10.5 };
+  }
   const data = [
     {
       en: "Melbourne",
       zh: "墨尔本",
+      point: overviewPoint(headquarters),
       region: ["Victoria, Australia", "澳大利亚 · 维多利亚州"],
       addr: [
         "Office 121, Level 1 / 847 Whitehorse Road, Box Hill VIC 3128, Australia",
@@ -38,21 +48,13 @@ export async function initOfficeMap(host) {
     {
       en: "Perth",
       zh: "珀斯",
+      point: overviewPoint({ longitude: 115.86, latitude: -31.95 }),
       region: ["Western Australia, Australia", "澳大利亚 · 西澳州"],
       addr: [
         "Level 1 / 251 St Georges Terrace, Perth WA 6000, Australia",
         "Level 1 / 251 St Georges Terrace, Perth WA 6000, Australia",
       ],
       phone: "+61 8 6263 7731",
-    },
-    {
-      en: "Shanghai",
-      zh: "上海",
-      region: ["Shanghai, China", "中国 · 上海"],
-      addr: [
-        "Room 807A, Building B, Zhongshan SOHO, No. 1065 Zhongshan West Road, Changning District, Shanghai, China",
-        "上海市长宁区中山西路 1065 号中山 SOHO B 座 807A 室",
-      ],
     },
   ];
   const el = (id) => root.getElementById(id);
@@ -104,11 +106,7 @@ export async function initOfficeMap(host) {
       t = el("tip");
     t.children[0].textContent =
       name(i) + (i === 0 ? (zh ? " · 总部" : " · HQ") : "");
-    t.children[1].textContent =
-      d.phone ||
-      (zh
-        ? "长宁区 · 中山西路 1065 号"
-        : "1065 Zhongshan West Road, Changning");
+    t.children[1].textContent = d.phone;
     t.hidden = false;
     t.style.left =
       Math.max(
@@ -122,6 +120,7 @@ export async function initOfficeMap(host) {
       ) + "px";
   }
   function render() {
+    svg.setAttribute("aria-label", zh ? "澳大利亚办公室分布" : "Australian office locations");
     el("mapTitle").textContent = zh ? "办公室分布" : "Office locations";
     el("legend").textContent = zh ? "总部" : "Headquarters";
     el("choices").innerHTML = "";
@@ -133,6 +132,7 @@ export async function initOfficeMap(host) {
       b.onclick = () => visit(i);
       el("choices").append(b);
       const p = root.querySelector('.pin[data-id="' + i + '"]');
+      p.setAttribute("transform", `translate(${d.point.x} ${d.point.y})`);
       p.querySelector(".label").textContent = name(i);
       p.setAttribute("aria-label", b.textContent);
       if (i === 0)
@@ -159,11 +159,6 @@ export async function initOfficeMap(host) {
   });
   // Half-width in Web Mercator metres for each map frame.
   const widths = [2200000, 420000, 75000, 14500, 2800, 560];
-  const headquarters = {
-    latitude: -37.816898,
-    longitude: 145.1173562,
-    placeId: "ChIJZY0ceTlB1moR7CrPAcZDQ_8",
-  };
   // EPSG:3857 bounds of the shipped 700 × 791 street-level Esri image.
   const streetBounds = {
     west: 16153841.752413, east: 16154961.752413,
@@ -173,17 +168,13 @@ export async function initOfficeMap(host) {
   const xMetres = 6378137 * headquarters.longitude * radians;
   const yMetres = 6378137 * Math.asinh(Math.tan(headquarters.latitude * radians));
   const marker = el("loc");
-  marker.style.left = (100 * (xMetres - streetBounds.west) / (streetBounds.east - streetBounds.west)) + "%";
-  marker.style.top = (100 * (streetBounds.north - yMetres) / (streetBounds.north - streetBounds.south)) + "%";
-
-  const overviewX = (headquarters.longitude - 83) * 5.1;
-  const overviewY = (55 - headquarters.latitude) * 5.25;
-  root.querySelector('.pin[data-id="0"]').setAttribute("transform", `translate(${overviewX} ${overviewY})`);
+  const markerX = (xMetres - streetBounds.west) / (streetBounds.east - streetBounds.west);
+  const markerY = (streetBounds.north - yMetres) / (streetBounds.north - streetBounds.south);
   const images = widths.map((_, i) => {
     const img = new Image();
     return img;
   });
-  const svg = root.querySelector(".pacific"),
+  const svg = root.querySelector(".overview"),
     panel = el("stage"),
     canvas = el("flight"),
     ctx = canvas.getContext("2d");
@@ -238,8 +229,8 @@ export async function initOfficeMap(host) {
     const intro = clamp(t / 0.26),
       a = smooth(intro),
       zoom = Math.exp(a * Math.log(3.0));
-    const ox = (w * overviewX) / 500,
-      oy = (h * overviewY) / 565;
+    const ox = w * data[0].point.x / svg.viewBox.baseVal.width,
+      oy = h * data[0].point.y / svg.viewBox.baseVal.height;
     svg.style.transform =
       "translate(" +
       ((1 - a) * ox + a * w * 0.5 - zoom * ox) +
@@ -254,6 +245,11 @@ export async function initOfficeMap(host) {
     const travel = smooth(clamp((t - 0.14) / 0.86)),
       extent =
         widths[0] * Math.exp(Math.log(widths.at(-1) / widths[0]) * travel);
+    // Centre-crop the street frames and place the pin in that same coordinate space.
+    const imageRatio = images[0].naturalWidth / images[0].naturalHeight;
+    const mapW = Math.max(w, h * imageRatio), mapH = mapW / imageRatio;
+    marker.style.left = (w / 2 + (markerX - 0.5) * mapW) + "px";
+    marker.style.top = (h / 2 + (markerY - 0.5) * mapH) + "px";
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#e4e9dc";
     ctx.fillRect(0, 0, w, h);
@@ -264,10 +260,10 @@ export async function initOfficeMap(host) {
       if (images[i].complete && images[i].naturalWidth)
         ctx.drawImage(
           images[i],
-          ((1 - scale) * w) / 2,
-          ((1 - scale) * h) / 2,
-          w * scale,
-          h * scale,
+          (w - mapW * scale) / 2,
+          (h - mapH * scale) / 2,
+          mapW * scale,
+          mapH * scale,
         );
     }
     ctx.globalAlpha = 1;
@@ -341,11 +337,7 @@ export async function initOfficeMap(host) {
   }).observe(panel);
 
   function selectAnchor() {
-    const index = [
-      "#melbourne-office",
-      "#perth-office",
-      "#shanghai-office",
-    ].indexOf(location.hash);
+    const index = ["#melbourne-office", "#perth-office"].indexOf(location.hash);
     if (index < 0) return;
     resetMap();
     show(index);

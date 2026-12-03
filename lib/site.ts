@@ -30,7 +30,7 @@ export const pages = {
   approach: { fileName: "approach.html", title: "Visa & Sponsorship Support Process", description: "How we support visa and employer sponsorship matters: initial assessment, an agreed service scope, document preparation and ongoing communication." },
   "case-studies": { fileName: "case-studies.html", title: "482, 186, 858 & 600 Case Studies", description: "Selected employer-sponsored, National Innovation and visitor visa cases, with redacted approval documents. Explore 482, 186, 858 and 600 case experience." },
   team: { fileName: "team.html", title: "Migration & Workforce Team", description: "Meet the migration, legal support and client service team at AQYR Global Services, a subsidiary of AQYR Ltd (ASX:AQ1)." },
-  contact: { fileName: "contact.html", title: "Contact Our Visa & Workforce Team", description: "Contact our Melbourne, Perth or Shanghai team about Australian visas, 482 and 186 employer sponsorship, recruitment and complex visa matters." },
+  contact: { fileName: "contact.html", title: "Contact Our Visa & Workforce Team", description: "Contact our team in Melbourne or Perth about Australian visas, 482 and 186 employer sponsorship, recruitment and complex visa matters." },
   privacy: { fileName: "privacy.html", title: "Privacy Policy", description: "How AQYR Global Services handles information when you visit our website or contact our team." },
   terms: { fileName: "terms.html", title: "Terms of Use", description: "Terms for using the AQYR Global Services website, including information, enquiries and professional services." },
 } as const;
@@ -46,7 +46,7 @@ export const chinesePages: Record<PageSlug, { title: string; description: string
   approach: { title: "签证与雇主担保服务流程", description: "了解初步评估、确认服务范围、材料准备和持续沟通的服务流程，以及 AQYR Global Services 如何协助处理签证和雇主担保事宜。" },
   "case-studies": { title: "签证案例经验 · 482、186、858 与 600", description: "查看雇主担保、国家创新及访客签证的案例经验和已脱敏的批准文件，涵盖 482、186、858 和 600。" },
   team: { title: "移民与用工服务团队", description: "认识 AQYR Global Services 的移民、法律支持及客户服务团队。我们是 AQYR Ltd（ASX:AQ1）旗下企业。" },
-  contact: { title: "联系签证与企业用工团队", description: "联系墨尔本、珀斯或上海团队，咨询澳洲签证、482 和 186 雇主担保、招聘及复杂签证事宜。" },
+  contact: { title: "联系签证与企业用工团队", description: "联系墨尔本或珀斯团队，咨询澳洲签证、482 和 186 雇主担保、招聘及复杂签证事宜。" },
   privacy: { title: "隐私政策", description: "了解 AQYR Global Services 在您访问网站或联系团队时如何处理信息，以及访问统计的选择方式。" },
   terms: { title: "网站使用条款", description: "AQYR Global Services 网站的使用条款，涵盖网站信息、咨询及专业服务。" },
 };
