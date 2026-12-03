@@ -476,6 +476,22 @@
     panel.className = 'history-panel';
     panel.setAttribute('aria-hidden', 'true');
     panel.append(...historyLayout.querySelectorAll('.history-brand'));
+    for (const art of panel.querySelectorAll('.history-art')) {
+      art.style.setProperty('--brand-mask', 'url("' + art.querySelector('img').src + '")');
+    }
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    panel.addEventListener('pointermove', event => {
+      if (motionPreference.matches || !finePointer.matches || event.pointerType === 'touch') return;
+      const bounds = panel.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      panel.style.setProperty('--brand-yaw', (x * 20).toFixed(2) + 'deg');
+      panel.style.setProperty('--brand-pitch', (-y * 14).toFixed(2) + 'deg');
+    });
+    panel.addEventListener('pointerleave', () => {
+      panel.style.removeProperty('--brand-yaw');
+      panel.style.removeProperty('--brand-pitch');
+    });
     historyLayout.append(panel);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
@@ -497,8 +513,13 @@
     scrollFrame = 0;
     updateStepProgress();
     if (currentBrandChapter) {
-      const brand = currentBrandChapter.getBoundingClientRect().top <= window.innerHeight * .56 ? 'aqyr' : 'hiremii';
+      const distance = window.innerHeight * .56 - currentBrandChapter.getBoundingClientRect().top;
+      const brand = distance >= 0 ? 'aqyr' : 'hiremii';
       if (historyLayout.dataset.brand !== brand) historyLayout.dataset.brand = brand;
+      if (!motionPreference.matches) {
+        const turn = 9 * Math.max(-1, Math.min(1, distance / (window.innerHeight * .62)));
+        historyLayout.style.setProperty('--brand-scroll-turn', turn.toFixed(2) + 'deg');
+      }
     }
     if (!motionPreference.matches && !document.hidden) {
       const viewport = window.innerHeight;

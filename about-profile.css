@@ -27,7 +27,7 @@
 .profile-team-jump span:last-child { border: 1px solid #a8c3b4; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
 .profile-link { color: #215442; border-bottom: 1px solid #89a698; padding-bottom: 3px; }
 .profile-link:hover { color: #00604b; border-color: currentColor; }
-.profile-history { background: #f4f2e9; border-bottom: 1px solid #dcded0; padding-block: clamp(52px, 6vw, 96px); scroll-margin-top: 84px; }
+.profile-history { --history-paper: #f4f2e9; background: var(--history-paper); border-bottom: 1px solid #dcded0; padding-block: clamp(52px, 6vw, 96px); scroll-margin-top: 84px; }
 .profile-details { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(36px, 6vw, 112px); align-items: center; }
 .profile-columns small { font-size: 14px; font-weight: 650; }
 .page-about :is(.profile-history,.profile-group,.profile-details-title) h2 { margin: 0; font-size: clamp(30px, 3.5vw, 54px); line-height: 1.1; letter-spacing: -.045em; }
@@ -36,32 +36,40 @@
 .profile-chapter + .profile-chapter { border-top: 1px solid #c8d3c4; }
 .chapter-date { color: #476758; font-size: 15px; font-weight: 650; }
 .chapter-copy h3 { margin: 15px 0; font-size: clamp(32px, 3.8vw, 62px); line-height: 1.05; color: #183f31; letter-spacing: -.045em; }
-.history-brand { display: grid; place-items: center; }
-.profile-chapter > .history-brand { margin-top: 20px; padding: 32px; background: white; }
-.history-brand img { display: block; width: min(66%, 340px); height: auto; }
-.history-lockup { width: min(66%, 340px); display: grid; justify-items: center; gap: 12px; }
-.history-lockup img { width: 100%; }
+.history-brand { display: grid; place-items: center; perspective: 850px; --brand-edge: #236044; }
+.history-brand[data-brand="hiremii"] { --brand-edge: #26273d; }
+.profile-chapter > .history-brand { margin-top: 20px; padding: 32px; }
+.history-lockup { width: min(72%, 360px); display: grid; justify-items: center; gap: 12px; transform-style: preserve-3d; }
+.history-art { position: relative; width: 100%; transform-style: preserve-3d; }
+.history-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 0 var(--brand-edge)) drop-shadow(0 3px 1px #17332730) drop-shadow(0 10px 7px #28362626); }
+.history-art::before, .history-art::after { position: absolute; inset: 0; pointer-events: none; mask: var(--brand-mask) center / contain no-repeat; }
+.history-panel .history-art::before { content: ""; background: var(--brand-edge); transform: translate3d(1px, 2px, -7px); }
 .history-lockup span { text-transform: uppercase; font-size: clamp(11px, 1.1vw, 16px); font-weight: 650; letter-spacing: .25em; color: #234838; }
 .profile-history-inner[data-brand] { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 100px); }
 .profile-history-inner[data-brand] .profile-chapter { min-height: 62vh; display: grid; align-content: center; }
-.history-panel { position: sticky; top: clamp(104px, 19vh, 180px); align-self: start; display: grid; height: clamp(200px, 46vh, 460px); margin-block: 28px; border-radius: 18px; background: #fff; border: 1px solid #d9dfd5; }
+.history-panel { position: sticky; top: clamp(104px, 19vh, 180px); align-self: start; display: grid; height: clamp(200px, 46vh, 460px); margin-block: 28px; }
 .history-panel .history-brand { grid-area: 1 / 1; opacity: 0; }
 .profile-history-inner[data-brand="hiremii"] .history-panel [data-brand="hiremii"],
 .profile-history-inner[data-brand="aqyr"] .history-panel [data-brand="aqyr"] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .history-panel .history-brand { transition: opacity 380ms ease; }
-  .history-panel .history-lockup { position: relative; isolation: isolate; background: white; }
-  .profile-history-inner[data-brand="hiremii"] .history-panel[data-in-view] [data-brand="hiremii"] .history-lockup::after,
-  .profile-history-inner[data-brand="aqyr"] .history-panel[data-in-view] [data-brand="aqyr"] .history-lockup::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    /* Screen blend lightens the artwork while preserving the white around and between letters. */
-    mix-blend-mode: screen;
-    background: linear-gradient(105deg, transparent 42%, #97dac0bd 50%, transparent 58%) no-repeat;
-    background-size: 240% 100%;
-    animation: history-wordmark-sweep 5s ease-in-out infinite;
+  .history-panel .history-lockup {
+    transform: rotateX(calc(5deg + var(--brand-pitch, 0deg))) rotateY(calc(var(--brand-scroll-turn, -5deg) + var(--brand-yaw, 0deg)));
+    transition: transform 180ms ease-out;
+  }
+  .history-art { transform: translateZ(8px); }
+  .profile-history-inner[data-brand="hiremii"] .history-panel[data-in-view] [data-brand="hiremii"],
+  .profile-history-inner[data-brand="aqyr"] .history-panel[data-in-view] [data-brand="aqyr"] {
+    --brand-sweep: history-wordmark-sweep 5s ease-in-out infinite;
+  }
+  .history-panel .history-art::after {
+    content: ""; transform: translateZ(.5px);
+    background: linear-gradient(105deg, transparent 42%, #e9fff0b8 50%, transparent 58%) 100% center / 240% 100% no-repeat;
+    animation: var(--brand-sweep, none);
+  }
+  .history-panel .history-lockup span {
+    background: linear-gradient(105deg, #234838 42%, #599675 50%, #234838 58%) 100% center / 240% 100%;
+    background-clip: text; color: transparent; animation: var(--brand-sweep, none);
   }
   @keyframes history-wordmark-sweep {
     0%, 8% { background-position: 100% center; }
@@ -111,8 +119,8 @@
   .profile-hero-image::after { background:linear-gradient(180deg,#143b31,transparent 35%); }
   .profile-details,.profile-columns { grid-template-columns:1fr; gap:26px; }
   .profile-history-inner[data-brand] { display: flex; flex-direction: column; gap: 0; }
-  .history-panel { order: -1; align-self: stretch; z-index: 1; top: 83px; height: clamp(86px, 16svh, 130px); margin: 0; border-radius: 12px; }
-  .history-panel .history-brand img, .history-panel .history-lockup { width: 134px; }
+  .history-panel { order: -1; align-self: stretch; z-index: 1; top: 83px; height: clamp(86px, 16svh, 130px); margin: 0; background: var(--history-paper); }
+  .history-panel .history-lockup { width: clamp(134px, 39vw, 182px); }
   .history-panel .history-lockup { gap: 5px; }
   .history-lockup span { font-size: 10px; }
   .profile-history-inner[data-brand] .profile-chapter { min-height: 54svh; }
