@@ -36,7 +36,12 @@ export async function initOfficeMap(host) {
     {
       en: "Melbourne",
       zh: "墨尔本",
-      point: overviewPoint(headquarters),
+      coordinates: headquarters,
+      // Centre of the existing Box Hill map frames in Web Mercator metres.
+      frameCenter: { x: 16154401.752413, y: -4553562.524416 },
+      mapTitle: ["Melbourne · Box Hill", "墨尔本 · Box Hill"],
+      markerLabel: ["AQYR Melbourne HQ", "AQYR 墨尔本总部"],
+      street: "847 Whitehorse Road",
       region: ["Victoria, Australia", "澳大利亚 · 维多利亚州"],
       addr: [
         "Office 121, Level 1 / 847 Whitehorse Road, Box Hill VIC 3128, Australia",
@@ -48,7 +53,11 @@ export async function initOfficeMap(host) {
     {
       en: "Perth",
       zh: "珀斯",
-      point: overviewPoint({ longitude: 115.86, latitude: -31.95 }),
+      // The Perth frames are centred on the Esri PointAddress for the building.
+      coordinates: { longitude: 115.849862776627, latitude: -31.95298070179 },
+      mapTitle: ["Perth · City centre", "珀斯 · 市中心"],
+      markerLabel: ["AQYR Perth office", "AQYR 珀斯办公室"],
+      street: "251 St Georges Terrace",
       region: ["Western Australia, Australia", "澳大利亚 · 西澳州"],
       addr: [
         "Level 1 / 251 St Georges Terrace, Perth WA 6000, Australia",
@@ -132,7 +141,8 @@ export async function initOfficeMap(host) {
       b.onclick = () => visit(i);
       el("choices").append(b);
       const p = root.querySelector('.pin[data-id="' + i + '"]');
-      p.setAttribute("transform", `translate(${d.point.x} ${d.point.y})`);
+      const point = overviewPoint(d.coordinates);
+      p.setAttribute("transform", `translate(${point.x} ${point.y})`);
       p.querySelector(".label").textContent = name(i);
       p.setAttribute("aria-label", b.textContent);
       if (i === 0)
@@ -159,20 +169,21 @@ export async function initOfficeMap(host) {
   });
   // Half-width in Web Mercator metres for each map frame.
   const widths = [2200000, 420000, 75000, 14500, 2800, 560];
-  // EPSG:3857 bounds of the shipped 700 × 791 street-level Esri image.
-  const streetBounds = {
-    west: 16153841.752413, east: 16154961.752413,
-    south: -4554195.324416, north: -4552929.724416,
-  };
+  // Each office has six 700 × 791 Esri frames in Web Mercator.
+  const frameRatio = 700 / 791;
   const radians = Math.PI / 180;
-  const xMetres = 6378137 * headquarters.longitude * radians;
-  const yMetres = 6378137 * Math.asinh(Math.tan(headquarters.latitude * radians));
   const marker = el("loc");
-  const markerX = (xMetres - streetBounds.west) / (streetBounds.east - streetBounds.west);
-  const markerY = (streetBounds.north - yMetres) / (streetBounds.north - streetBounds.south);
-  const images = widths.map((_, i) => {
-    const img = new Image();
-    return img;
+  const maps = data.map(({ coordinates, frameCenter }) => {
+    const x = 6378137 * coordinates.longitude * radians;
+    const y = 6378137 * Math.asinh(Math.tan(coordinates.latitude * radians));
+    const center = frameCenter ?? { x, y };
+    const streetWidth = 2 * widths.at(-1);
+    return {
+      point: overviewPoint(coordinates),
+      markerOffsetX: (x - center.x) / streetWidth,
+      markerOffsetY: (center.y - y) * frameRatio / streetWidth,
+      images: widths.map(() => new Image()),
+    };
   });
   const svg = root.querySelector(".overview"),
     panel = el("stage"),
@@ -182,23 +193,25 @@ export async function initOfficeMap(host) {
     epoch = 0,
     progress = 0;
   const nav = el("directions");
-  const directions = new URL("https://www.google.com/maps/dir/");
-  directions.searchParams.set("api", "1");
-  directions.searchParams.set("destination", "AQYR Global Services, " + data[0].addr[0]);
-  directions.searchParams.set("destination_place_id", headquarters.placeId);
-  nav.href = directions.href;
   const smooth = (t) => t * t * (3 - 2 * t),
     clamp = (t) => Math.min(1, Math.max(0, t));
   function captions() {
+    const office = data[selected];
+    const l = +zh;
     el("back").textContent = zh ? "← 返回网点总览" : "← All offices";
     nav.textContent = zh ? "获取路线 ↗" : "Get directions ↗";
-    el("officeLabel").textContent = zh
-      ? "AQYR 墨尔本总部"
-      : "AQYR Melbourne HQ";
-    if (flightState === "local")
-      el("mapTitle").textContent = zh
-        ? "墨尔本 · Box Hill"
-        : "Melbourne · Box Hill";
+    const directions = new URL("https://www.google.com/maps/dir/");
+    directions.searchParams.set("api", "1");
+    if (office.coordinates.placeId) {
+      directions.searchParams.set("destination", "AQYR Global Services, " + office.addr[0]);
+      directions.searchParams.set("destination_place_id", office.coordinates.placeId);
+    } else {
+      directions.searchParams.set("destination", office.addr[0]);
+    }
+    nav.href = directions.href;
+    el("officeLabel").textContent = office.markerLabel[l];
+    el("officeStreet").textContent = office.street;
+    if (flightState === "local") el("mapTitle").textContent = office.mapTitle[l];
   }
   function resetMap() {
     ++epoch;
@@ -215,6 +228,7 @@ export async function initOfficeMap(host) {
     el("mapTitle").textContent = zh ? "办公室分布" : "Office locations";
   }
   function paint(t) {
+    const { point, images, markerOffsetX, markerOffsetY } = maps[selected];
     const w = panel.clientWidth,
       h = panel.clientHeight,
       dpr = Math.min(2, devicePixelRatio || 1);
@@ -229,8 +243,8 @@ export async function initOfficeMap(host) {
     const intro = clamp(t / 0.26),
       a = smooth(intro),
       zoom = Math.exp(a * Math.log(3.0));
-    const ox = w * data[0].point.x / svg.viewBox.baseVal.width,
-      oy = h * data[0].point.y / svg.viewBox.baseVal.height;
+    const ox = w * point.x / svg.viewBox.baseVal.width,
+      oy = h * point.y / svg.viewBox.baseVal.height;
     svg.style.transform =
       "translate(" +
       ((1 - a) * ox + a * w * 0.5 - zoom * ox) +
@@ -246,10 +260,9 @@ export async function initOfficeMap(host) {
       extent =
         widths[0] * Math.exp(Math.log(widths.at(-1) / widths[0]) * travel);
     // Centre-crop the street frames and place the pin in that same coordinate space.
-    const imageRatio = images[0].naturalWidth / images[0].naturalHeight;
-    const mapW = Math.max(w, h * imageRatio), mapH = mapW / imageRatio;
-    marker.style.left = (w / 2 + (markerX - 0.5) * mapW) + "px";
-    marker.style.top = (h / 2 + (markerY - 0.5) * mapH) + "px";
+    const mapW = Math.max(w, h * frameRatio), mapH = mapW / frameRatio;
+    marker.style.left = (w / 2 + markerOffsetX * mapW) + "px";
+    marker.style.top = (h / 2 + markerOffsetY * mapH) + "px";
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#e4e9dc";
     ctx.fillRect(0, 0, w, h);
@@ -270,13 +283,9 @@ export async function initOfficeMap(host) {
     el("mapCredit").hidden = false;
   }
   async function visit(i) {
-    if (i !== 0) {
-      resetMap();
-      show(i);
-      return;
-    }
-    show(0);
-    if (flightState !== "overview") return;
+    if (i === selected && flightState !== "overview") return;
+    resetMap();
+    show(i);
     const seq = ++epoch;
     flightState = "flying";
     panel.classList.add("flying");
@@ -289,11 +298,11 @@ export async function initOfficeMap(host) {
     svg.setAttribute("aria-hidden", "true");
     try {
       await Promise.all(
-        images.map((im, index) => {
-          if (!im.getAttribute("src") || !im.naturalWidth)
+        maps[i].images.map((im, index) => {
+          if (!im.src || (im.complete && !im.naturalWidth))
             im.src = new URL(
-              "melbourne-scale-" + index + ".jpg",
-              import.meta.url,
+              data[i].en.toLowerCase() + "-scale-" + index + ".jpg",
+              base,
             ).href;
           return im.decode();
         }),
@@ -327,7 +336,7 @@ export async function initOfficeMap(host) {
   }
   el("back").onclick = () => {
     resetMap();
-    root.querySelector('.city[data-id="0"]').focus({ preventScroll: true });
+    root.querySelector('.city[data-id="' + selected + '"]').focus({ preventScroll: true });
   };
   panel.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && flightState !== "overview") el("back").click();
