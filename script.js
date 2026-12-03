@@ -471,11 +471,67 @@
   }
   const historyLayout = document.querySelector('.profile-history-inner');
   const currentBrandChapter = historyLayout?.querySelector('.profile-chapter[data-brand="aqyr"] .chapter-copy');
+  function enableBrandRotation(panel) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'history-turn';
+    control.dataset.ariaLabelEn = 'Rotate the logo. Click to spin or drag horizontally.';
+    control.dataset.ariaLabelZh = '旋转品牌标志。点击转动，或左右拖动调整角度。';
+    control.setAttribute('aria-label', root.lang.startsWith('zh') ? control.dataset.ariaLabelZh : control.dataset.ariaLabelEn);
+    panel.append(control);
+
+    let angle = 0;
+    let drag = null;
+    let suppressClick = false;
+    function turnTo(degrees) {
+      angle = degrees;
+      panel.style.setProperty('--brand-spin', degrees.toFixed(2) + 'deg');
+    }
+    control.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      control.setPointerCapture(event.pointerId);
+    });
+    control.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+        // Pick up a running spin at its visible angle.
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(panel.querySelector('.history-rotor')).transform);
+        drag.angle = Math.atan2(-matrix.m13, matrix.m11) * 180 / Math.PI;
+        drag.moved = true;
+        panel.toggleAttribute('data-dragging', true);
+      }
+      turnTo(drag.angle + dx * 180 / control.clientWidth);
+    });
+    function finishDrag(event) {
+      if (drag?.id !== event.pointerId) return;
+      suppressClick = drag.moved;
+      drag = null;
+      panel.removeAttribute('data-dragging');
+    }
+    control.addEventListener('pointerup', finishDrag);
+    control.addEventListener('pointercancel', finishDrag);
+    control.addEventListener('lostpointercapture', finishDrag);
+    control.addEventListener('click', event => {
+      if (event.detail && suppressClick) { suppressClick = false; return; }
+      turnTo(motionPreference.matches ? (angle === 15 ? 0 : 15) : (Math.round(angle / 360) + 1) * 360);
+    });
+  }
   if (currentBrandChapter) {
     const panel = document.createElement('div');
     panel.className = 'history-panel';
-    panel.setAttribute('aria-hidden', 'true');
-    panel.append(...historyLayout.querySelectorAll('.history-brand'));
+    for (const brand of historyLayout.querySelectorAll('.history-brand')) {
+      const rotor = document.createElement('div');
+      rotor.className = 'history-rotor';
+      rotor.append(brand.querySelector('.history-lockup'));
+      brand.append(rotor);
+      brand.setAttribute('aria-hidden', 'true');
+      panel.append(brand);
+    }
+    enableBrandRotation(panel);
     for (const art of panel.querySelectorAll('.history-art')) {
       art.style.setProperty('--brand-mask', 'url("' + art.querySelector('img').src + '")');
     }
@@ -516,6 +572,13 @@
       const distance = window.innerHeight * .56 - currentBrandChapter.getBoundingClientRect().top;
       const brand = distance >= 0 ? 'aqyr' : 'hiremii';
       if (historyLayout.dataset.brand !== brand) historyLayout.dataset.brand = brand;
+      const progress = .5 + distance / (window.innerHeight * .42);
+      const blending = progress > 0 && progress < 1 && !motionPreference.matches;
+      historyLayout.toggleAttribute('data-blending', blending);
+      if (blending) {
+        const eased = progress * progress * (3 - 2 * progress);
+        historyLayout.style.setProperty('--brand-edge-position', (124 * eased - 12).toFixed(2) + '%');
+      }
       if (!motionPreference.matches) {
         const turn = 9 * Math.max(-1, Math.min(1, distance / (window.innerHeight * .62)));
         historyLayout.style.setProperty('--brand-scroll-turn', turn.toFixed(2) + 'deg');
