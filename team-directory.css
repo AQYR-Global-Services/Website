@@ -25,6 +25,22 @@
   background: var(--mist);
 }
 .roster-heading { min-width: 0; }
+#dave-yang .team-portrait { position: relative; }
+#dave-yang .team-portrait::after,
+.roster-stage:has(> [data-person="dave-yang"].is-current)::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: var(--sticker-inset, 3px);
+  right: var(--sticker-inset, 3px);
+  width: var(--sticker-size, 21px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  background: var(--dave-sticker, url("./public/team/dave-sticker.gif")) center / cover;
+  pointer-events: none;
+}
 .page-team .roster-line .person-name { margin: 0 0 4px; gap: 8px; }
 .roster-line h3 { font-size: clamp(20px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -.035em; }
 .roster-specialty { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
@@ -98,6 +114,8 @@
     overflow: hidden;
   }
   .roster-stage {
+    --sticker-inset: 5%;
+    --sticker-size: 16%;
     position: relative;
     aspect-ratio: 1;
     background: #dfe4eb;
@@ -162,5 +180,6 @@
   .director-detail .person-registration + .bio { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .people-roster { --dave-sticker: url("./public/team/dave-sticker-still.webp"); }
   .roster-stage img, .roster-line::before { transition: none; }
 }
