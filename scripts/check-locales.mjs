@@ -76,6 +76,13 @@ for (const path of publicPagePaths) for (const language of ['en', 'zh']) {
     const expected = text(parseFragment(node, attr(node, `data-${language}`)));
     assert.equal(normalized(text(node)), normalized(expected), `Initial HTML translation: ${route}: ${node.tagName}`);
   }
+  const footer = find(node => node.tagName === 'footer');
+  const workspaceLinks = all(footer).filter(node => node.tagName === 'a' && attr(node, 'href') === 'https://crm.hiremiiglobal.com/');
+  assert.equal(workspaceLinks.length, 1, route);
+  const [workspace] = workspaceLinks;
+  assert.equal(text(workspace), language === 'zh' ? 'AQYR 工作台' : 'AQYR Workspace', route);
+  assert.equal(attr(workspace, 'aria-label'), language === 'zh' ? 'AQYR 工作台（在新标签页打开）' : 'AQYR Workspace (opens in a new tab)', route);
+  assert.equal(attr(workspace, 'target'), '_blank', route);
   const toggle = find(node => attr(node, 'data-language-toggle') !== undefined);
   assert.equal(toggle.tagName, 'a');
   assert.equal(attr(toggle, 'href'), localizedPath(path, language === 'zh' ? 'en' : 'zh'));
