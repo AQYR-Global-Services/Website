@@ -161,3 +161,7 @@ For TAS motor mechanics, service technicians and massage therapists, the invitat
 ACT automatically extended nomination applications originally expiring from 24 to 28 November 2026 to 1 December. The notice is shown through 1 December in Canberra local time for 190 and 491. [ACT Migration](https://www.act.gov.au/migration)
 
 The SA program notice lists the 16 occupations whose graduate panels explicitly direct applicants to check the Skilled Employment pathway. Applicants must meet that stream’s own requirements. [South Australian occupation list](https://migration.sa.gov.au/before-applying/work-in-sa/occupation-lists/occupations-list)
+
+## South Australian offshore EOI instructions checked on 14 December 2026
+
+The offshore pathway now asks candidates to select South Australia in SkillSelect. The 7 December instructions specified first preference. South Australia invites suitable offshore candidates from their EOI without a separate ROI. The state gives no separate commencement date or transition rule. Its three onshore stream pages retain their first-preference wording. [Offshore application instructions](https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/moving-to-south-australia-from-overseas)

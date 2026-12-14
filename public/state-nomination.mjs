@@ -13,14 +13,14 @@ export const states = {
 export const stateCodes = Object.keys(states);
 // Program availability is dated guidance, not a federal scoring or eligibility gate.
 const saProgramNotice={
-  published:'2026-11-20',checked:'2026-11-30',
+  published:'2026-11-20',checked:'2026-12-14',
   url:'https://migration.sa.gov.au/news/south-australias-general-skilled-migration-program-update-20-11',
   title:['South Australia · 2026–27 program update','南澳 · 2026–27 项目更新'],
   items:[
     {label:['Onshore · ROI','境内 · ROI'],body:['Registrations of Interest are open to people living and working in South Australia. The relevant stream and occupation requirements still apply.','已向在南澳居住并工作的人士开放 ROI 登记。仍须满足相应路径及职业要求。']},
     {label:['All applicants · Current EOI','所有申请人 · 有效 EOI'],body:['Keep a current Expression of Interest in SkillSelect.','须在 SkillSelect 保持有效的 EOI。']},
     {label:['Onshore · Minimum versus selection','境内 · 门槛与择优'],body:['For SA graduates, skilled employment in SA and outer-regional skilled employment, at least 65 EOI points including nomination points remain a minimum. Higher EOI points are not an onshore selection factor. This does not replace the separate offshore selection rules.','南澳毕业生、当地技术就业及外偏远地区技术就业三条境内路径，EOI 至少 65 分（含提名加分）仍是门槛；更高 EOI 分数不作为境内择优因素。此说明不替代境外路径的独立筛选规则。']},
-    {label:['Offshore · EOI','境外 · EOI'],body:['South Australia invites suitable offshore candidates directly from their SkillSelect EOI. Offshore applicants do not need to lodge an ROI.','南澳直接从 SkillSelect 的 EOI 中邀请符合条件的境外申请人。境外申请人无需提交 ROI。']},
+    {label:['Offshore · EOI','境外 · EOI'],body:['Select South Australia in your SkillSelect EOI. South Australia invites suitable offshore candidates directly from that EOI. Offshore applicants do not need to lodge an ROI.','在 SkillSelect 的 EOI 中选择南澳。南澳直接从 EOI 中邀请符合条件的境外申请人。境外申请人无需提交 ROI。']},
     {label:['Priority sectors','优先行业'],body:['Building and construction, defence, education, engineering, health and manufacturing. High-ranking candidates in other sectors may also be considered.','建筑、国防、教育、工程、医疗及制造业；其他行业中排名较高的申请人亦可能获考虑。']},
   ],
   graduateRestrictions:{
@@ -46,6 +46,7 @@ const saProgramNotice={
     ],
   },
   sources:[
+    {label:['Offshore applicants · EOI instructions ↗','境外申请人 · EOI 填报说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/moving-to-south-australia-from-overseas'},
     {label:['SA occupation list by pathway ↗','南澳各路径职业清单 ↗'],url:'https://migration.sa.gov.au/before-applying/work-in-sa/occupation-lists/occupations-list'},
     {label:['SA graduates · Official selection rules ↗','南澳毕业生 · 官方筛选说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/south-australian-graduates'},
     {label:['Skilled employment in SA · Official selection rules ↗','南澳技术就业 · 官方筛选说明 ↗'],url:'https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants/skilled-employment-in-south-australia'},

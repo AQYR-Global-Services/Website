@@ -775,7 +775,7 @@
     .then(module => { analyticsClient = module.initAnalytics(); })
     .catch(() => { /* Analytics must never block navigation, enquiries or scoring. */ });
   if (document.querySelector('#points-calculator')) {
-    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261201-feedback' : '/points-calculator.mjs?v=20261201-feedback')
+    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261214-sa-offshore' : '/points-calculator.mjs?v=20261214-sa-offshore')
       .then(module => module.initialisePointsCalculator())
       .catch(() => {
         const status = document.querySelector('#pc-live-score');

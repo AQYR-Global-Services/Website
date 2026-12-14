@@ -269,6 +269,13 @@ const saNotice = getNominationProgramNotice('sa','190');
 assert.equal(saNotice,getNominationProgramNotice('sa','491'));
 assert.equal(getNominationProgramNotice('sa','189'),null);
 assert.match(saNotice.url,/south-australias-general-skilled-migration-program-update-20-11$/);
+const offshoreGuide = saNotice.items.find(item => item.label[0] === 'Offshore · EOI');
+assert.match(offshoreGuide.body[0], /Select South Australia in your SkillSelect EOI/);
+assert.match(offshoreGuide.body[1], /在 SkillSelect 的 EOI 中选择南澳/);
+const {nominationPathways} = await import('../public/nomination-pathways.mjs');
+const offshoreChecklist = nominationPathways['sa-offshore'].checks.flat().join(' ');
+assert.match(offshoreChecklist, /Select South Australia in your SkillSelect EOI/);
+assert.doesNotMatch(offshoreChecklist, /first preference|首选/i);
 const restrictedCodes = saNotice.graduateRestrictions.occupations.map(([code])=>code);
 assert.deepEqual(restrictedCodes, '141111 141999 321111 321211 321212 332111 332211 333111 351111 351311 351411 362213 393311 411311 411411 411611'.split(' '));
 for(const visa of ['190','491']){
