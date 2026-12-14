@@ -189,8 +189,8 @@ for (const answers of extraEnglish) {
 const capped=pointsEnquiry.createPointsSnapshot({...eoi,overseas:'8',australian:'8'});
 const eightYears=pointsEnquiry.createPointsSnapshot({...vpt,experience:'8'});
 assert.equal(calculate(eightYears.answers).total,739);
-assert.match(pointsEnquiry.formatPointsEnquiry(eightYears,'zh'),/提名职业工作经验: 8 年及以上（估算） — 100 分/);
-assert.match(pointsEnquiry.formatPointsEnquiry(eightYears),/Nominated occupation experience: 8 years or more \(planning estimate\) — 100 points/);
+assert.match(pointsEnquiry.formatPointsEnquiry(eightYears,'zh'),/提名职业工作经验: 8 年及以上 — 100 分/);
+assert.match(pointsEnquiry.formatPointsEnquiry(eightYears),/Nominated occupation experience: 8 years or more — 100 points/);
 assert.equal(pointsEnquiry.pointsEnquiryRows(capped).find(row=>row.key==='overseas').points,15);
 assert.equal(pointsEnquiry.pointsEnquiryRows(capped).find(row=>row.key==='australian').points,20);
 assert.equal(pointsEnquiry.pointsEnquiryRows(capped).find(row=>row.key==='employment').points,20);

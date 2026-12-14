@@ -1,13 +1,13 @@
 import {calculate, priorityCodes, usesVpt} from './points-rules.mjs?v=20261023-vic491';
 import {englishTests, needsEnglishDate, legacyOet, englishBands, englishEvidenceIssue} from './english-rules.mjs?v=20261022-all-tests';
 import {states, stateCodes, regional491, getNominationProgramNotice, estimateLimits} from './state-nomination.mjs?v=20261214-sa-offshore';
-import {initialiseRankingTool, rankingPrograms} from './nomination-ranking.mjs?v=20261214-sa-offshore';
+import {initialiseRankingTool, rankingPrograms} from './nomination-ranking.mjs?v=20261214-vpt';
 import {lookupRegionalPostcode,regionalPostcodeCanProceed} from './regional-postcodes.mjs';
 import {initialiseOccupationPicker} from './occupation-picker.mjs';
 import {getOccupation} from './occupation-search.mjs';
 import {localizedHref,publicRouteLanguage} from './site-language.mjs';
 import {saveCalculatorHandoff,takeCalculatorHandoff,restoreCalculatorControls} from './calculator-language-state.mjs';
-import {createPointsSnapshot,createNominationSnapshot} from './points-enquiry.mjs?v=20261214-sa-offshore';
+import {createPointsSnapshot,createNominationSnapshot} from './points-enquiry.mjs?v=20261214-vpt';
 
 export function scoreMaximumLabel(input,text) {
   const maximum=estimateLimits[input.state+'-'+input.visa];
@@ -385,7 +385,7 @@ export function initialisePointsCalculator() {
     if (result.issues.includes('age-limit')) notes.push(text('189 / 190 / 491 requires being under 45 when invited. Age 45+ cannot produce a qualifying total here.','189／190／491 要求签证获邀时未满 45 岁，45 岁及以上不显示可用总分。'));
     if (result.issues.includes('english-minimum')) notes.push(text('At least Competent English is required. Other points cannot replace this requirement.','需至少达到 Competent English，其他分数不能替代此要求。'));
     if (vic) {
-      if (['8','9'].includes(input.experience)) notes.push(text('This calculator estimates 8 years or more at 100 points. Confirm the applicable experience band before lodging.','本工具将 8 年及以上按 100 分估算，正式申报前请核对适用年限档位。'));
+      if (['8','9'].includes(input.experience)) notes.push(text('The Victorian Points Test awards 100 points for 8 years or more of experience in your nominated occupation.','提名职业工作经验满 8 年，维州 VPT 计 100 分。'));
       notes.push(text('This screen calculates VPT only. Visa eligibility and federal EOI requirements must still be checked separately before applying.','本页当前仅计算 VPT。正式申请前仍需另行核对签证资格与联邦 EOI 要求。'));
     }
     if (federal && input.visa === '190') notes.push(text(...state.note));

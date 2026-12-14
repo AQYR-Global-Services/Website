@@ -2,7 +2,7 @@ import {calculate, ruleDate, usesVpt} from './points-rules.mjs?v=20261023-vic491
 import {englishTests, needsEnglishDate, passportCountries, englishRuleDate} from './english-rules.mjs?v=20261022-all-tests';
 import {getOccupation} from './occupation-search.mjs';
 import {rankingPrograms,getRankingAssessment,rankingEnglishSelection,nominationProgramSupports} from './nomination-ranking.mjs?v=20261214-sa-offshore';
-import {nominationPathways} from './nomination-pathways.mjs?v=20261214-sa-offshore';
+import {nominationPathways} from './nomination-pathways.mjs?v=20261214-vpt';
 import {states} from './state-nomination.mjs?v=20261214-sa-offshore';
 
 // A separate opt-in snapshot: never add nomination ranking to EOI or invent a ROI total.
@@ -133,7 +133,7 @@ export function pointsEnquiryRows(snapshot, lang = 'en') {
   add('english','English','英语',english);
   if (result.mode === 'vpt') {
     const occupation = getOccupation(input.occupation);
-    const experience = {0:t('0 years','0 年'),1:t('1 year','1 年'),2:t('2–3 years','2–3 年'),4:t('4–5 years','4–5 年'),6:t('6–7 years','6–7 年'),8:t('8 years or more (planning estimate)','8 年及以上（估算）'),9:t('8 years or more (planning estimate)','8 年及以上（估算）')};
+    const experience = {0:t('0 years','0 年'),1:t('1 year','1 年'),2:t('2–3 years','2–3 年'),4:t('4–5 years','4–5 年'),6:t('6–7 years','6–7 年'),8:t('8 years or more','8 年及以上'),9:t('8 years or more','8 年及以上')};
     add('skill','Nominated occupation / skill level','提名职业／技能等级',occupation.code+' · '+occupation.title+' · '+t('level ','等级 ')+occupation.skill);
     add('experience','Nominated occupation experience','提名职业工作经验',experience[input.experience]);
     add('education','Highest qualification','最高学历',qualification[input.vptEducation]);

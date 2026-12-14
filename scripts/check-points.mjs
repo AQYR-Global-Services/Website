@@ -167,7 +167,7 @@ assert.equal(calc({specialist:true,education:'bachelor'}).breakdown.specialist,0
 assert.equal(calc({specialist:true,education:'master'}).breakdown.specialist,10);
 assert.equal(calc({study:true,regional:true,professional:true,language:true,specialist:true,education:'phd',australian:'8',overseas:'8'}).total,135);
 for (const [experience,points] of [['0',0],['1',20],['2',40],['4',60],['6',80],['8',100],['9',100]]) assert.equal(vpt({experience}).breakdown.experience,points);
-assert.equal(vpt({experience:'8'}).total,700,'Exactly eight years uses the requested 100-point planning estimate');
+assert.equal(vpt({experience:'8'}).total,700,'Exactly eight years qualifies for the official 100-point VPT band');
 assert.equal(vpt({experience:'9'}).total,700,'Legacy more-than-eight-year answers remain compatible');
 assert.equal(calc({experience:'8'}).total,80,'VPT experience does not affect an EOI pathway');
 assert.equal(vptEarnings(79999.99),0);
@@ -317,6 +317,10 @@ assert.match(html,/id="points-sources"/);
 assert.match(html,/<details class="pc-breakdown" open><summary id="pc-breakdown-title">/,'Breakdown is collapsible and expanded on initial load');
 assert.doesNotMatch(controller,/querySelector\(['"]\.pc-breakdown['"]\)\.open\s*=/,'Calculator updates must preserve the manually selected disclosure state');
 assert.match(html,/<option value="8"[^>]*data-zh="8 年及以上 · \+100"/);
+for (const source of [html, controller]) {
+  assert.match(source,/Victorian Points Test awards 100 points for 8 years or more/);
+  assert.match(source,/提名职业工作经验满 8 年，维州 VPT 计 100 分/);
+}
 assert.doesNotMatch(html,/<option value="9"|withholds the VPT total|暂不显示 VPT 总分/);
 assert.match(html,/2026–27/);
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);

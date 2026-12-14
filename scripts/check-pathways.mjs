@@ -12,15 +12,20 @@ for(const state of stateCodes)for(const visa of ['189','190','491']){
   const notice=getNominationProgramNotice(state,visa);
   assert.equal(!!notice,['sa','qld','tas','wa'].includes(state)&&visa!=='189','Dated guidance appears only for its matching190/491 scenarios');
   if(state==='sa'&&notice){
-    assert.equal(notice.published,'2026-10-22');assert.equal(notice.checked,'2026-11-17');
-    assert.equal(notice.url,'https://migration.sa.gov.au/news/south-australias-general-skilled-migration-program-update');
-    assert.equal(notice.items.length,4);
-    assert.match(notice.items[0].body[0],/on or before 31 January 2027/);
-    assert.match(notice.items[0].body[1],/2027 年 1 月 31 日或之前/);
-    assert.match(notice.items[1].body[0],/Higher EOI points are not an onshore selection factor/);
-    assert.match(notice.items[1].body[1],/更高 EOI 分数不作为境内择优因素/);
-    assert.match(notice.items[2].body[0],/offshore applicants do not submit an ROI/);
-    assert.match(notice.items[2].body[1],/境外申请人无需提交 ROI/);
+    assert.equal(notice.published,'2026-11-20');
+    assert.equal(notice.url,'https://migration.sa.gov.au/news/south-australias-general-skilled-migration-program-update-20-11');
+    const item = label => notice.items.find(entry => entry.label[0] === label).body;
+    const onshore = item('Onshore · ROI');
+    assert.match(onshore[0],/open to people living and working in South Australia/);
+    assert.match(onshore[1],/在南澳居住并工作的人士开放 ROI/);
+    assert.doesNotMatch(onshore.join(' '),/31 January 2027|2027 年 1 月 31 日/);
+    const minimum = item('Onshore · Minimum versus selection');
+    assert.match(minimum[0],/65 EOI points.*Higher EOI points are not an onshore selection factor/);
+    assert.match(minimum[1],/65 分.*更高 EOI 分数不作为境内择优因素/);
+    const offshore = item('Offshore · EOI');
+    assert.match(offshore[0],/Select South Australia in your SkillSelect EOI.*do not need to lodge an ROI/);
+    assert.match(offshore[1],/在 SkillSelect 的 EOI 中选择南澳.*无需提交 ROI/);
+    assert.doesNotMatch(offshore.join(' '),/first prefer|首选/i);
     assert.match(notice.note[0],/does not change federal EOI points/);
     assert.match(notice.note[1],/不改变联邦 EOI 计分/);
   }
@@ -28,12 +33,13 @@ for(const state of stateCodes)for(const visa of ['189','190','491']){
 assert.equal(getNominationProgramNotice('unknown','190'),null);
 for(const visa of ['190','491']){
   const tas=getNominationProgramNotice('tas',visa),wa=getNominationProgramNotice('wa',visa);
-  assert.equal(tas.published,'2026-10-29');assert.equal(tas.checked,'2026-11-04');
-  assert.match(tas.items[0].body[0],/six-week rolling/);
-  assert.match(tas.items[0].body[1],/不是额外加分或固定邀请线/);
-  assert.match(tas.items[1].body[0],/above.*may still be approved/);
-  assert.match(tas.items[1].body[0],/below both.*will be declined/);
-  assert.match(tas.items[2].body[0],/Gold.*regardless of total points/);
+  assert.equal(tas.published,null);
+  const tasItem = label => tas.items.find(entry => entry.label[0] === label).body;
+  assert.match(tasItem('Six-week reference')[0],/six-week rolling/);
+  assert.match(tasItem('Six-week reference')[1],/不是额外加分或固定邀请线/);
+  assert.match(tasItem('Unverified attributes')[0],/above.*may still be approved/);
+  assert.match(tasItem('Unverified attributes')[0],/below both.*will be declined/);
+  assert.match(tasItem('Gold and evidence')[0],/Gold.*regardless of total points/);
   assert.match(tas.note[0],/does not resolve equality or intermediate/);
   assert.doesNotMatch(JSON.stringify(tas),/326|316|78 points|75 points/,'Live round values must not become fixed cutoffs');
   assert.equal(wa.published,null,'Do not invent a WA publication or commencement date');
@@ -52,7 +58,12 @@ for(const visa of ['190','491']){
 assert(nominationProgramSupports('wa-defence','wa','190'));
 for(const visa of ['189','491'])assert(!nominationProgramSupports('wa-defence','wa',visa),'Defence guidance must not become a 491 or 189 pathway');
 for(const state of stateCodes.filter(s=>s!=='wa'))assert(!nominationProgramSupports('wa-defence',state,'190'));
-for(const id of ['sa-local','sa-graduate','sa-regional'])assert.match(nominationPathways[id].order[0],/65 EOI points, including nomination points.*higher EOI points are not an onshore selection factor/);
+for (const id of ['sa-local','sa-graduate','sa-regional']) {
+  const [en,zh] = nominationPathways[id].order;
+  assert.match(en,/first preference in SkillSelect/);
+  assert.match(zh,/将南澳列为首选/);
+  assert.match(en,/65 EOI points, including nomination points.*higher EOI points are not an onshore selection factor/);
+}
 assert.match(nominationPathways['sa-offshore'].order[0],/qualifications and EOI points/,'Onshore clarification must not replace offshore selection guidance');
 for(const visa of ['190','491']){
   const before=getNominationProgramNotice('qld',visa,new Date('2026-11-05T12:59:59Z'));

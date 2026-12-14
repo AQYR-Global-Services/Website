@@ -51,7 +51,6 @@ export function calculate(input) {
     if (!isChoice(input.earningEligible, ['yes','no'])) missing.push('earnings-status');
     if (input.earningEligible === 'yes' && vptEarnings(input.salary) === null) missing.push('salary');
     if (input.vptPartner === 'yes' && !getOccupation(input.partnerCode)) missing.push('partner-code');
-    // Planning convention: include exactly eight years in the 100-point band.
     // Keep legacy value 9 valid for older enquiry links.
     const breakdown = {
       age: vptAge(age), english: ({below:0,competent:0,proficient:100,superior:200})[english] ?? 0,

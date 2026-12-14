@@ -775,7 +775,7 @@
     .then(module => { analyticsClient = module.initAnalytics(); })
     .catch(() => { /* Analytics must never block navigation, enquiries or scoring. */ });
   if (document.querySelector('#points-calculator')) {
-    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261214-sa-offshore' : '/points-calculator.mjs?v=20261214-sa-offshore')
+    import(location.pathname.endsWith('.html') ? './public/points-calculator.mjs?v=20261214-vpt' : '/points-calculator.mjs?v=20261214-vpt')
       .then(module => module.initialisePointsCalculator())
       .catch(() => {
         const status = document.querySelector('#pc-live-score');
@@ -926,7 +926,7 @@
       }
       if(rawNomination!=null){nominationRequested=true;includeNomination.checked=true;}
       if(detailsRequested||nominationRequested){
-        detailsReady = import(location.pathname.endsWith('.html') ? './public/points-enquiry.mjs?v=20261104-policy-guidance' : '/points-enquiry.mjs?v=20261104-policy-guidance')
+        detailsReady = import(location.pathname.endsWith('.html') ? './public/points-enquiry.mjs?v=20261214-vpt' : '/points-enquiry.mjs?v=20261214-vpt')
           .then(module=>{
             pointsEnquiryModule=module;
             if(detailsRequested)pointsSnapshot=module.parsePointsSnapshot(rawDetails,pathway,score);
